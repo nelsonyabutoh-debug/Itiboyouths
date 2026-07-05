@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Itibo Central SDA Church – Youth Department</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,push,onValue,update,remove,set}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={
+  apiKey:"AIzaSyDfPw345gDxEH7wnh-ml5Kg1VWwd7P5jfM",
+  authDomain:"itibo-central-youths.firebaseapp.com",
+  databaseURL:"https://itibo-central-youths-default-rtdb.firebaseio.com",
+  projectId:"itibo-central-youths",
+  storageBucket:"itibo-central-youths.firebasestorage.app",
+  messagingSenderId:"409976643903",
+  appId:"1:409976643903:web:c243bff6ca137a454bf38a"
+};
+const app=initializeApp(cfg),db=getDatabase(app);
+window._db=db;window._ref=ref;window._push=push;window._update=update;window._remove=remove;window._set=set;window._onValue=onValue;
+onValue(ref(db,'members'),s=>{const d=s.val();window._onMembers(d?Object.entries(d).map(([k,v])=>({id:k,...v})):[]); });
+onValue(ref(db,'posts'),  s=>{const d=s.val();window._onPosts(d?Object.entries(d).map(([k,v])=>({id:k,...v})).reverse():[]); });
+onValue(ref(db,'prayers'),s=>{const d=s.val();window._onPrayers(d?Object.entries(d).map(([k,v])=>({id:k,...v})).reverse():[]); });
+onValue(ref(db,'gallery'),s=>{const d=s.val();window._onGallery(d?Object.entries(d).map(([k,v])=>({id:k,...v})).reverse():[]); });
+onValue(ref(db,'music'),  s=>{const d=s.val();window._onMusic(d?Object.entries(d).map(([k,v])=>({id:k,...v})):[]); });
+onValue(ref(db,'rsvps'),  s=>{const d=s.val();window._onRsvps(d||{}); });
+onValue(ref(db,'ann'),    s=>{const d=s.val();window._onAnn(d?Object.entries(d).map(([k,v])=>({id:k,...v})):[]); });
+onValue(ref(db,'dlreqs'), s=>{const d=s.val();window._onDlReqs(d?Object.entries(d).map(([k,v])=>({id:k,...v})):[]); });
+onValue(ref(db,'devos'),  s=>{const d=s.val();window._onDevos(d?Object.entries(d).map(([k,v])=>({id:k,...v})).reverse():[]); });
+onValue(ref(db,'chat'),   s=>{const d=s.val();window._onChat(d?Object.entries(d).map(([k,v])=>({id:k,...v})):[]); });
+onValue(ref(db,'siteContent'), s=>{window._onSiteContent(s.val()); });
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0B1D3A;--gold:#F5C842;--flame:#E8470A;--cream:#FAF7F0;--mid:#3A4A65;--light:#D9E4F5;--green:#059669;--red:#dc2626;--wa:#25D366}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--navy);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 4%;height:58px}
+.logo{font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:1.3rem;letter-spacing:2px;flex-shrink:0}
+#notifPanel.open{display:flex}
+.nav-right{display:flex;align-items:center;gap:10px}
+
+/* LANGUAGE TOGGLE */
+.lang-toggle{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 10px;cursor:pointer;font-size:.7rem;font-weight:700;font-family:inherit;border-radius:20px;letter-spacing:1px;flex-shrink:0}
+.lang-toggle:hover{background:rgba(245,200,66,.2);border-color:var(--gold);color:var(--gold)}
+
+/* HAMBURGER */
+.ham{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;flex-shrink:0}
+.ham span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;transition:all .3s}
+.ham.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+/* MOBILE DRAWER */
+.nav-drawer{position:fixed;top:58px;left:0;right:0;background:var(--navy);z-index:199;transform:translateY(-100%);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none;border-top:1px solid rgba(255,255,255,.1);max-height:calc(100vh - 58px);overflow-y:auto}
+.nav-drawer.open{transform:translateY(0);opacity:1;pointer-events:all}
+.nav-drawer-inner{padding:12px 0;display:flex;flex-direction:column}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 5%;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .2s}
+.nav-item:hover{background:rgba(255,255,255,.06)}
+.nav-item-icon{font-size:1.1rem;width:24px;text-align:center;flex-shrink:0}
+.nav-item-label{color:#fff;font-size:.84rem;font-weight:600;letter-spacing:.5px}
+.nav-item.admin-item{background:rgba(245,200,66,.08)}
+.nav-item.admin-item .nav-item-label{color:var(--gold)}
+.nav-overlay{position:fixed;inset:0;top:58px;background:rgba(0,0,0,.5);z-index:198;display:none}
+.nav-overlay.show{display:block}
+
+/* ANNOUNCEMENT */
+.ann{background:var(--gold);color:var(--navy);padding:9px 4%;display:none;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;z-index:300;font-weight:700;font-size:.82rem}
+.ann.show{display:flex}
+.ann-txt{flex:1;overflow:hidden;white-space:nowrap}
+.ann-inner{display:inline-block;animation:tick 20s linear infinite}
+@keyframes tick{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+
+/* HERO */
+.hero{min-height:100vh;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 5% 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 20%,rgba(245,200,66,.15),transparent 60%),radial-gradient(ellipse 50% 60% at 10% 80%,rgba(232,71,10,.18),transparent 60%)}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,10vw,7rem);line-height:.95;color:#fff;letter-spacing:2px;position:relative}
+.hero-sub{margin-top:1.5rem;font-size:clamp(.9rem,2vw,1.1rem);color:var(--light);max-width:500px;line-height:1.7;position:relative}
+.hero-lbl{font-size:.76rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;position:relative}
+.hero-btns{margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;position:relative}
+.hero-wave{position:absolute;bottom:-2px;left:0;right:0;height:60px}
+.hero-wave svg{display:block;width:100%;height:100%}
+
+/* BUTTONS */
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:.84rem;letter-spacing:1px;text-transform:uppercase;padding:11px 22px;display:inline-flex;align-items:center;gap:6px}
+.btn-gold{background:var(--gold);color:var(--navy);clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-gold:hover{background:#ffd740}
+.btn-navy{background:var(--navy);color:var(--gold);clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-outline{border:2px solid rgba(255,255,255,.4);color:#fff;background:none}
+.btn-sm{padding:7px 14px;font-size:.72rem}
+.btn-red{background:var(--red);color:#fff;border-radius:4px;clip-path:none}
+.btn-green{background:var(--green);color:#fff;border-radius:4px;clip-path:none}
+.btn-wa{background:var(--wa);color:#fff;border-radius:4px;clip-path:none}
+
+/* SECTIONS */
+section{padding:75px 5%}
+.slbl{font-size:.7rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--flame);margin-bottom:.5rem}
+.slbl.g{color:var(--gold)}
+.sttl{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,3rem);letter-spacing:1px;line-height:1;color:var(--navy)}
+.sttl.w{color:#fff}
+
+/* ABOUT */
+#about{background:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.ab-txt{color:var(--mid);line-height:1.8;font-size:.98rem;margin-top:.9rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat{background:var(--navy);padding:24px 20px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;bottom:0;right:0;width:46px;height:46px;background:var(--gold);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;color:var(--gold);line-height:1}
+.stat-l{font-size:.72rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-top:4px}
+
+/* EVENTS */
+#events{background:var(--navy)}
+.ev-grid{margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.ev-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:20px}
+.ev-card:hover{border-color:var(--gold)}
+.ev-dt{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--gold);line-height:1}
+.ev-mo{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--flame);margin-bottom:9px}
+.ev-ti{font-size:1rem;font-weight:700;color:#fff;margin-bottom:6px}
+.ev-ds{font-size:.82rem;color:var(--light);line-height:1.6;margin-bottom:10px}
+.ev-tg{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;background:var(--flame);color:#fff}
+.rsvp-wrap{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.rsvp-ct{font-size:.78rem;color:var(--light);margin-bottom:6px}
+.rsvp-nm{font-size:.72rem;color:rgba(255,255,255,.4);margin-bottom:8px;line-height:1.6}
+.rsvp-inp{width:100%;padding:7px 11px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:.82rem;outline:none;margin-bottom:7px}
+.rsvp-inp::placeholder{color:rgba(255,255,255,.35)}
+
+/* PROGRAMS */
+#programs{background:var(--cream)}
+.pg-grid{margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.pg-card{border-top:4px solid var(--flame);background:#fff;padding:20px 18px}
+.pg-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(11,29,58,.1)}
+.pg-ic{font-size:1.8rem;margin-bottom:10px}
+.pg-nm{font-size:.96rem;font-weight:700;color:var(--navy);margin-bottom:5px}
+.pg-ds{font-size:.8rem;color:var(--mid);line-height:1.65}
+
+/* GALLERY */
+#gallery{background:var(--navy)}
+.gal-grid{margin-top:2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gal-item{aspect-ratio:4/3;overflow:hidden;background:#2a3a55}
+.gal-item.wide{grid-column:span 2;aspect-ratio:16/9}
+.gal-item img{width:100%;height:100%;object-fit:cover}
+.gal-ph{width:100%;height:100%;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.2);font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;gap:7px}
+
+/* MEMBERS DIR */
+#dir{background:var(--cream)}
+.dir-search{width:100%;max-width:360px;padding:11px 14px;border:2px solid #e5e7eb;font-family:inherit;font-size:.88rem;color:var(--navy);outline:none;margin-bottom:1.4rem;display:block}
+.dir-search:focus{border-color:var(--navy)}
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.dir-card{background:#fff;border:1px solid #e5e7eb;padding:18px 14px;text-align:center;border-top:3px solid var(--flame)}
+.dir-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;color:#fff;margin:0 auto 9px}
+.dir-nm{font-weight:700;color:var(--navy);font-size:.88rem;margin-bottom:4px}
+.dir-role{font-size:.66rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;display:inline-block;margin-bottom:5px;color:#fff}
+.dir-pg{font-size:.74rem;color:var(--mid)}
+
+/* GROUP CHAT */
+#chat{background:#0d1f3c;padding:0}
+.chat-wrap{display:flex;flex-direction:column;height:100vh;max-height:100vh}
+.chat-head{background:var(--navy);padding:16px 5%;display:flex;align-items:center;gap:14px;border-bottom:2px solid rgba(245,200,66,.2);flex-shrink:0;padding-top:74px}
+.chat-head-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--flame));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.chat-head-info{flex:1}
+.chat-head-name{color:#fff;font-weight:800;font-size:1rem}
+.chat-head-status{font-size:.72rem;color:#10b981;display:flex;align-items:center;gap:5px}
+.chat-head-status::before{content:'';width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse 1.4s infinite}
+.chat-head-members{font-size:.72rem;color:rgba(255,255,255,.45);margin-left:auto}
+.chat-name-bar{background:rgba(255,255,255,.04);padding:10px 5%;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;display:flex;align-items:center;gap:10px}
+.chat-name-inp{flex:1;padding:8px 14px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:.84rem;outline:none;border-radius:20px}
+.chat-name-inp::placeholder{color:rgba(255,255,255,.35)}
+.chat-name-inp:focus{border-color:var(--gold)}
+.chat-name-saved{font-size:.76rem;color:#10b981;font-weight:600;display:none}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 5%;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.msg-group{display:flex;gap:10px;max-width:80%;animation:msgIn .25s ease}
+.msg-group.mine{align-self:flex-end;flex-direction:row-reverse}
+.msg-group.other{align-self:flex-start}
+.msg-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.7rem;color:#fff;flex-shrink:0;align-self:flex-end}
+.msg-content{display:flex;flex-direction:column;gap:2px}
+.msg-name{font-size:.68rem;font-weight:700;color:rgba(255,255,255,.45);padding:0 10px}
+.msg-group.mine .msg-name{text-align:right}
+.msg-bubble{padding:10px 14px;border-radius:18px;font-size:.88rem;line-height:1.55;word-break:break-word}
+.msg-bubble.other{background:rgba(255,255,255,.1);color:#fff;border-bottom-left-radius:4px}
+.msg-bubble.mine{background:var(--gold);color:var(--navy);border-bottom-right-radius:4px;font-weight:500}
+.msg-time{font-size:.62rem;color:rgba(255,255,255,.25);padding:0 10px}
+.msg-group.mine .msg-time{text-align:right}
+.msg-acts{display:flex;gap:4px;padding:0 10px;flex-wrap:wrap;align-items:center}
+.msg-react{background:rgba(255,255,255,.08);border:none;padding:2px 7px;border-radius:10px;cursor:pointer;font-size:.74rem;color:rgba(255,255,255,.65)}
+.msg-react:hover{background:rgba(255,255,255,.15)}
+.msg-react.on{background:rgba(245,200,66,.2);color:var(--gold)}
+.msg-del{background:none;border:none;color:rgba(255,255,255,.12);cursor:pointer;font-size:.7rem;padding:1px 4px}
+.msg-del:hover{color:var(--red)}
+.chat-divider{text-align:center;font-size:.65rem;color:rgba(255,255,255,.2);letter-spacing:1px;text-transform:uppercase;margin:4px 0;display:flex;align-items:center;gap:8px}
+.chat-divider::before,.chat-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.chat-typing-bar{padding:4px 5%;font-size:.72rem;color:rgba(255,255,255,.3);font-style:italic;flex-shrink:0;min-height:20px}
+.chat-input-bar{background:rgba(0,0,0,.3);padding:10px 5%;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:flex-end;gap:10px;flex-shrink:0}
+.chat-inp{flex:1;padding:10px 16px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:.9rem;outline:none;border-radius:22px;resize:none;line-height:1.5;max-height:100px}
+.chat-inp::placeholder{color:rgba(255,255,255,.3)}
+.chat-inp:focus{border-color:var(--gold)}
+.chat-send{width:44px;height:44px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.chat-send:active{transform:scale(.93)}
+.chat-emoji-bar{padding:6px 5%;display:flex;gap:6px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.chat-emoji{background:none;border:none;cursor:pointer;font-size:1.3rem;padding:3px;flex-shrink:0}
+.chat-empty{text-align:center;padding:60px 20px;color:rgba(255,255,255,.22);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chat-empty-icon{font-size:3rem;margin-bottom:12px}
+.chat-empty-txt{font-size:.86rem;line-height:1.7}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* PRAYER */
+#prayer{background:var(--navy)}
+.pr-form{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);padding:20px;margin-bottom:1.8rem}
+.pr-list{display:flex;flex-direction:column;gap:12px;max-height:460px;overflow-y:auto}
+.pr-card{background:rgba(255,255,255,.06);border-left:4px solid #6B21A8;padding:16px 18px}
+.pray-btn{background:none;border:1px solid rgba(255,255,255,.2);color:var(--light);padding:5px 11px;cursor:pointer;font-size:.73rem;font-family:inherit;display:inline-flex;align-items:center;gap:4px;margin-top:9px}
+.pray-btn:hover{border-color:#6B21A8;color:#fff}
+
+/* COMMUNITY WALL */
+#wall{background:var(--cream)}
+.post-form{background:#fff;border:2px solid #e5e7eb;padding:20px;margin-bottom:1.8rem}
+.cinp{width:100%;padding:10px 13px;border:2px solid #e5e7eb;background:#fff;font-family:inherit;font-size:.87rem;color:var(--navy);outline:none}
+.cinp:focus{border-color:var(--navy)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fil-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1.2rem}
+.fil-btn{padding:5px 12px;border:2px solid #ddd;background:transparent;color:var(--mid);font-weight:700;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.fil-btn.on{border-color:var(--navy);background:var(--navy);color:var(--gold)}
+.posts-list{display:flex;flex-direction:column;gap:12px}
+.post-card{background:#fff;border:1px solid #e5e7eb;padding:16px 18px;border-left-width:4px}
+.p-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.p-bdg{font-size:.63rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;color:#fff}
+.p-tm{font-size:.7rem;color:#9ca3af}
+.p-txt{color:#374151;line-height:1.7;font-size:.87rem}
+.p-acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.like-btn{background:none;border:1px solid #e5e7eb;padding:4px 10px;cursor:pointer;font-size:.73rem;color:#6b7280;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.like-btn:hover{border-color:var(--navy);color:var(--navy)}
+.wa-btn{background:var(--wa);color:#fff;border:none;padding:4px 10px;cursor:pointer;font-size:.73rem;font-family:inherit;display:inline-flex;align-items:center;gap:4px;border-radius:3px}
+
+/* MUSIC PLAYER */
+#music{background:var(--navy)}
+.np-wrap{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);padding:20px;margin-bottom:1.5rem}
+.np-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.np-disc{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--flame));display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;animation:spin 4s linear infinite;animation-play-state:paused}
+.np-disc.spin{animation-play-state:running}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.np-ti{color:#fff;font-weight:800;font-size:.95rem;margin-bottom:3px}
+.np-ar{color:var(--gold);font-size:.76rem;font-weight:600}
+.np-ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c-btn{background:none;border:2px solid rgba(255,255,255,.2);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.c-btn:hover{border-color:var(--gold);color:var(--gold)}
+.c-btn.play{background:var(--gold);color:var(--navy);border-color:var(--gold);width:50px;height:50px;font-size:1.2rem}
+.c-btn.play:hover{background:#ffd740}
+.prog-wrap{flex:1;min-width:100px}
+.prog-trk{width:100%;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;margin-bottom:4px}
+.prog-fill{height:100%;background:var(--gold);border-radius:2px;width:0%;pointer-events:none}
+.prog-times{display:flex;justify-content:space-between;font-size:.66rem;color:rgba(255,255,255,.4)}
+.vol-row{display:flex;align-items:center;gap:7px;margin-top:10px}
+.vol-row span{color:rgba(255,255,255,.45);font-size:.85rem}
+.vol-sl{flex:1;accent-color:var(--gold);cursor:pointer}
+.trk-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto}
+.trk-row{display:flex;align-items:center;gap:11px;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:pointer}
+.trk-row:hover{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.3)}
+.trk-row.act{background:rgba(245,200,66,.12);border-left:3px solid var(--gold)}
+.trk-no{color:rgba(255,255,255,.3);font-size:.76rem;font-weight:700;width:20px;text-align:center;flex-shrink:0}
+.trk-no.pl{color:var(--gold)}
+.trk-inf{flex:1}
+.trk-ti{color:#fff;font-weight:700;font-size:.86rem;margin-bottom:2px}
+.trk-ar{color:rgba(255,255,255,.45);font-size:.72rem}
+.dl-btn-trk{background:none;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.6);padding:3px 9px;cursor:pointer;font-size:.7rem;font-family:inherit;border-radius:3px;display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
+.dl-btn-trk:hover{border-color:var(--gold);color:var(--gold)}
+.dl-btn-trk.appr{background:var(--green);color:#fff;border-color:var(--green)}
+.dl-btn-trk.pend{background:#92400e;color:#fbbf24;border-color:#92400e;cursor:default}
+.trk-del{background:none;border:none;color:rgba(255,255,255,.2);cursor:pointer;font-size:.85rem;padding:3px;flex-shrink:0}
+.trk-del:hover{color:var(--red)}
+
+/* DEVOTIONAL */
+#devotion{background:linear-gradient(135deg,#0B1D3A 0%,#1a3560 100%)}
+.devo-today{background:rgba(245,200,66,.08);border:2px solid rgba(245,200,66,.25);padding:26px;margin-bottom:2rem;position:relative;overflow:hidden}
+.devo-today::before{content:'📖';position:absolute;right:20px;top:20px;font-size:3rem;opacity:.1}
+.devo-date{font-size:.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
+.devo-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:1px;margin-bottom:8px;line-height:1.1}
+.devo-verse{font-size:.87rem;color:#fff;font-style:italic;margin-bottom:6px;padding:10px 14px;background:rgba(245,200,66,.1);border-left:3px solid var(--gold);line-height:1.65}
+.devo-ref{font-size:.74rem;font-weight:700;color:var(--gold);margin-bottom:14px}
+.devo-msg{color:var(--light);line-height:1.85;font-size:.9rem}
+.devo-prayer-wrap{margin-top:14px;padding:13px;background:rgba(107,33,168,.2);border-left:3px solid #a78bfa}
+.devo-prayer-lbl{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#a78bfa;margin-bottom:5px}
+.devo-prayer-txt{color:var(--light);font-size:.85rem;line-height:1.7;font-style:italic}
+.devo-acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.devo-react{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.65);padding:5px 13px;cursor:pointer;font-size:.78rem;font-family:inherit;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+.devo-react:hover,.devo-react.on{border-color:var(--gold);color:var(--gold);background:rgba(245,200,66,.1)}
+.devo-archive{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow-y:auto;margin-top:1.5rem}
+.devo-arc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:14px;cursor:pointer}
+.devo-arc:hover{border-color:rgba(245,200,66,.4)}
+.devo-arc-dt{font-size:.66rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.devo-arc-ti{color:#fff;font-weight:700;font-size:.88rem;margin-bottom:3px}
+.devo-arc-rf{font-size:.74rem;color:rgba(255,255,255,.4)}
+.devo-form{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);padding:18px;margin-bottom:1.5rem;display:none}
+.devo-form.show{display:block}
+.devo-auto{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07)}
+.devo-auto::before{content:'🌿'}
+.devo-auto .devo-title{color:#fff}
+.devo-egw-src{font-size:.7rem;color:rgba(255,255,255,.45);margin-top:12px;font-style:italic}
+.devo-egw-lnk{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.76rem;font-weight:700;color:#a78bfa;text-decoration:none;border:1px solid rgba(167,139,250,.4);padding:6px 13px;border-radius:20px}
+.devo-egw-lnk:hover{background:rgba(167,139,250,.15);border-color:#a78bfa}
+.di{width:100%;padding:10px 13px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-family:inherit;font-size:.85rem;color:#fff;outline:none;margin-bottom:9px}
+.di::placeholder{color:rgba(255,255,255,.35)}.di:focus{border-color:var(--gold)}
+
+/* MEMBERSHIP */
+#membership{background:var(--navy)}
+.mem-grid{margin-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:start}
+.inp{width:100%;padding:11px 14px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-family:inherit;font-size:.86rem;color:#fff;outline:none;margin-bottom:10px}
+.inp::placeholder{color:rgba(255,255,255,.38)}.inp option{background:var(--navy)}
+.inp:focus{border-color:var(--gold)}
+.mem-wall{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow-y:auto}
+.mem-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);padding:10px 13px;border-left:3px solid var(--gold)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#10b981;margin-bottom:8px}
+.live::before{content:'';width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+.wall-ct{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.wall-num{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--gold)}
+.wall-lbl{color:var(--light);font-size:.8rem;font-weight:600}
+
+/* CONTACT */
+#contact{background:var(--navy)}
+.ct-grid{margin-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:start}
+.ct-det{display:flex;align-items:flex-start;gap:11px;margin-bottom:15px}
+.ct-ico{width:36px;height:36px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ct-lbl{display:block;color:var(--gold);font-weight:700;font-size:.78rem;margin-bottom:2px}
+.ct-val{font-size:.82rem;color:var(--light);line-height:1.6}
+.ct-form{display:flex;flex-direction:column;gap:10px}
+
+/* ALERTS */
+.ok{background:#064e3b;color:#6ee7b7;padding:11px 14px;font-weight:600;font-size:.84rem;border-left:4px solid #10b981;margin-bottom:9px}
+.err{background:#7f1d1d;color:#fca5a5;padding:9px 13px;font-size:.82rem;border-left:3px solid #ef4444;margin-bottom:9px}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;color:#fff;flex-shrink:0}
+.empty-d{color:rgba(255,255,255,.28);font-size:.82rem;font-style:italic;padding:16px 0}
+.empty-l{color:#9ca3af;font-size:.82rem;font-style:italic;padding:26px 0;text-align:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--gold);padding:10px 24px;font-weight:700;font-size:13px;z-index:9999;border-radius:7px;box-shadow:0 8px 22px rgba(0,0,0,.25);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+
+/* EDIT FAB */
+.fab{position:fixed;bottom:20px;right:20px;z-index:900;background:var(--gold);color:var(--navy);border:none;padding:11px 18px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2);letter-spacing:1px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);font-family:inherit}
+
+/* PASSWORD MODAL */
+.pw-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:2000;display:none;align-items:center;justify-content:center}
+.pw-ov.on{display:flex}
+.pw-box{background:#fff;padding:30px 26px;width:288px;border-top:5px solid var(--gold);border-radius:4px;text-align:center}
+.pw-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--navy);letter-spacing:1px;margin-bottom:5px}
+.pw-sub{font-size:.78rem;color:#6b7280;margin-bottom:15px}
+.pw-inp{width:100%;padding:10px 13px;border:2px solid #e5e7eb;font-family:inherit;font-size:.95rem;color:var(--navy);outline:none;text-align:center;letter-spacing:3px;margin-bottom:7px}
+.pw-inp:focus{border-color:var(--navy)}
+.pw-err{color:#dc2626;font-size:.76rem;margin-bottom:7px;min-height:14px}
+.pw-btn{width:100%;padding:10px;background:var(--navy);color:var(--gold);border:none;font-weight:800;font-size:.86rem;cursor:pointer;font-family:inherit;letter-spacing:1px;margin-bottom:8px}
+.pw-can{background:none;border:none;color:#9ca3af;font-size:.76rem;cursor:pointer;font-family:inherit}
+
+/* DOWNLOAD MODAL */
+.dl-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:4000;display:none;align-items:center;justify-content:center}
+.dl-ov.on{display:flex}
+.dl-box{background:#fff;padding:28px 24px;width:286px;border-top:5px solid var(--gold);border-radius:4px}
+.dl-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--navy);letter-spacing:1px;margin-bottom:5px}
+.dl-sub{font-size:.8rem;color:#6b7280;margin-bottom:14px;line-height:1.6}
+.dl-inp{width:100%;padding:10px 13px;border:2px solid #e5e7eb;font-family:inherit;font-size:.88rem;color:var(--navy);outline:none;margin-bottom:9px}
+.dl-inp:focus{border-color:var(--navy)}
+.dl-btn-sub{width:100%;padding:10px;background:var(--navy);color:var(--gold);border:none;font-weight:800;font-size:.86rem;cursor:pointer;font-family:inherit;letter-spacing:1px;margin-bottom:8px}
+.dl-can{width:100%;background:none;border:none;color:#9ca3af;font-size:.76rem;cursor:pointer;font-family:inherit}
+.dl-err{color:#dc2626;font-size:.76rem;margin-bottom:7px;min-height:14px}
+
+/* ADMIN DASHBOARD */
+.dash{position:fixed;inset:0;background:#f1f5f9;z-index:3000;overflow-y:auto;display:none;flex-direction:column}
+.dash.on{display:flex}
+.dash-hd{background:var(--navy);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.dash-hd h2{font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:1.5rem;letter-spacing:2px}
+.dash-x{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.dash-bd{padding:20px 5%}
+.ds-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:11px;margin-bottom:22px}
+.ds-stat{background:#fff;padding:16px 14px;border-top:3px solid var(--gold);text-align:center}
+.ds-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--navy);line-height:1}
+.ds-lbl{font-size:.66rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mid);margin-top:3px}
+.ds-sec{background:#fff;border:1px solid #e5e7eb;margin-bottom:16px;border-radius:4px;overflow:hidden}
+.ds-hd{padding:12px 16px;background:var(--navy);color:var(--gold);font-weight:800;font-size:.84rem;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between}
+.ds-body{padding:16px}
+.ds-list{max-height:280px;overflow-y:auto}
+.ds-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f1f5f9}
+.ds-row:last-child{border-bottom:none}
+.ds-ri{flex:1}
+.ds-rn{font-weight:700;color:var(--navy);font-size:.84rem}
+.ds-rs{font-size:.73rem;color:var(--mid);margin-top:2px}
+.ds-acts{display:flex;gap:5px;flex-wrap:wrap}
+.role-sel{padding:4px 7px;border:1.5px solid #e5e7eb;font-family:inherit;font-size:.7rem;color:var(--navy);outline:none;background:#fff}
+
+/* UPLOAD AREAS */
+.up-area{border:2px dashed rgba(11,29,58,.2);padding:24px;text-align:center;cursor:pointer;border-radius:4px;transition:border-color .2s}
+.up-area:hover{border-color:var(--navy)}
+.up-area-icon{font-size:2.2rem;margin-bottom:8px}
+.up-area p{font-size:.82rem;color:var(--mid);margin-top:5px}
+.up-prog{margin-top:10px;font-size:.82rem;color:var(--mid);font-weight:600;min-height:20px}
+.gal-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:12px}
+.gal-thumb{position:relative}
+.gal-thumb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
+.gal-del{position:absolute;top:2px;right:2px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:10px;line-height:18px;text-align:center;padding:0}
+.trk-thumbs{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:200px;overflow-y:auto}
+.trk-thumb{display:flex;align-items:center;gap:9px;padding:8px 11px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:3px}
+.trk-thumb-info{flex:1}
+.trk-thumb-ti{font-size:.82rem;font-weight:700;color:var(--navy)}
+.trk-thumb-ar{font-size:.72rem;color:var(--mid)}
+.ann-form{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end}
+.ann-inp{flex:1;padding:9px 12px;border:2px solid #e5e7eb;font-family:inherit;font-size:.86rem;outline:none;min-width:150px;border-radius:3px}
+.ann-inp:focus{border-color:var(--navy)}
+
+footer{background:#060f1e;color:rgba(255,255,255,.38);text-align:center;padding:22px 5%;font-size:.78rem}
+footer strong{color:var(--gold)}
+
+@media(max-width:768px){
+  #about,.mem-grid,.ct-grid{grid-template-columns:1fr;gap:28px}
+  .gal-grid{grid-template-columns:1fr 1fr}
+  .gal-item.wide{grid-column:span 2}
+  .f2{grid-template-columns:1fr}
+  section{padding:60px 5%}
+  .hero{padding:80px 5% 70px}
+  .ev-grid{grid-template-columns:1fr}
+  .pg-grid{grid-template-columns:1fr 1fr}
+  .dir-grid{grid-template-columns:1fr 1fr}
+  .devo-today{padding:18px}
+  .ds-stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:480px){
+  .gal-grid{grid-template-columns:1fr}
+  .gal-item.wide{grid-column:span 1}
+  .ds-stats{grid-template-columns:1fr 1fr}
+  .pg-grid{grid-template-columns:1fr}
+  .dir-grid{grid-template-columns:1fr}
+  .ev-grid{grid-template-columns:1fr}
+  section{padding:50px 4%}
+  .hero h1{font-size:3.2rem}
+  .sttl{font-size:1.9rem}
+  .np-ctrls{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ANNOUNCEMENT BANNER -->
+<div class="ann" id="annBar">
+  <span>📢</span>
+  <div class="ann-txt"><span class="ann-inner" id="annTxt"></span></div>
+  <button style="background:none;border:none;color:var(--navy);cursor:pointer;font-size:1.1rem;flex-shrink:0" onclick="document.getElementById('annBar').classList.remove('show')">×</button>
+</div>
+
+<!-- NOTIFICATION ASK BANNER -->
+<div id="notifAskBanner" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0B1D3A;color:#fff;padding:14px 20px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:8000;align-items:center;gap:14px;max-width:340px;width:90%">
+  <span style="font-size:1.5rem">🔔</span>
+  <div style="flex:1">
+    <div style="font-weight:700;font-size:.88rem;margin-bottom:3px">Enable Notifications</div>
+    <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.5">Get alerted when someone posts, prays or registers.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <button onclick="enableNotifs()" style="background:var(--gold);color:#0B1D3A;border:none;padding:7px 14px;font-weight:800;font-size:.76rem;cursor:pointer;border-radius:5px;font-family:inherit">Allow</button>
+    <button onclick="document.getElementById('notifAskBanner').style.display='none'" style="background:none;border:none;color:rgba(255,255,255,.4);font-size:.72rem;cursor:pointer;font-family:inherit">Later</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="notifPanel" style="position:fixed;top:58px;right:0;width:320px;max-width:95vw;background:#fff;box-shadow:-4px 4px 24px rgba(0,0,0,.15);z-index:1500;border-radius:0 0 0 10px;display:none;flex-direction:column;max-height:calc(100vh - 58px)">
+  <div style="padding:13px 16px;background:#0B1D3A;display:flex;align-items:center;justify-content:space-between;border-radius:0 0 0 8px">
+    <span style="color:#F5C842;font-weight:800;font-size:.88rem;letter-spacing:1px">🔔 NOTIFICATIONS</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button onclick="clearNotifs()" style="background:none;border:none;color:rgba(255,255,255,.5);font-size:.72rem;cursor:pointer;font-family:inherit">Clear all</button>
+      <button onclick="toggleNotifPanel()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:18px;line-height:1">×</button>
+    </div>
+  </div>
+  <div id="notifList" style="overflow-y:auto;flex:1"></div>
+  <div style="padding:11px 16px;border-top:1px solid #f1f5f9;font-size:.76rem;color:#9ca3af;text-align:center">
+    <button onclick="enableNotifs()" style="background:none;border:1px solid #e5e7eb;padding:5px 14px;font-family:inherit;font-size:.76rem;cursor:pointer;color:#6b7280;border-radius:4px">🔔 Enable Browser Notifications</button>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="pw-ov" id="pwOv">
+  <div class="pw-box">
+    <div class="pw-ttl">🔐 Admin Access</div>
+    <p class="pw-sub">Enter your password to continue</p>
+    <input class="pw-inp" id="pwInp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')chkPw()"/>
+    <div class="pw-err" id="pwErr"></div>
+    <button class="pw-btn" onclick="chkPw()">UNLOCK</button><br/>
+    <button class="pw-can" onclick="closePw()">Cancel</button>
+  </div>
+</div>
+
+<!-- DOWNLOAD MODAL -->
+<div class="dl-ov" id="dlOv">
+  <div class="dl-box">
+    <div class="dl-ttl">📥 Request Download</div>
+    <p class="dl-sub">Enter your name to request this track. Admin will approve your download.</p>
+    <input class="dl-inp" id="dlName" placeholder="Your Full Name *"/>
+    <input class="dl-inp" id="dlReason" placeholder="Reason (optional)"/>
+    <div class="dl-err" id="dlErr"></div>
+    <button class="dl-btn-sub" onclick="submitDlReq()">📨 Send Request</button>
+    <button class="dl-can" onclick="closeDlOv()">Cancel</button>
+  </div>
+</div>
+
+
+<!-- EDITOR PANEL -->
+<div id="edPanel" style="position:fixed;top:0;right:-320px;bottom:0;width:308px;background:#f9fafb;box-shadow:-4px 0 20px rgba(0,0,0,.15);z-index:1000;display:flex;flex-direction:column;font-family:inherit;transition:right .3s">
+  <div style="padding:12px 15px;background:var(--navy);display:flex;align-items:center;justify-content:space-between">
+    <span style="color:var(--gold);font-weight:800;font-size:12px;letter-spacing:1px">✏️ EDIT PAGE</span>
+    <button onclick="closeEd()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:20px">×</button>
+  </div>
+  <div id="edTabs" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #e5e7eb;background:#fff"></div>
+  <div id="edBd" style="padding:13px;flex:1;overflow-y:auto"></div>
+  <div style="padding:11px 14px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px">
+    <button id="edSaveBtn" onclick="saveSiteContent()" style="width:100%;padding:11px;background:var(--flame);color:#fff;border:none;font-weight:800;font-size:11px;cursor:pointer;border-radius:5px;font-family:inherit;letter-spacing:.5px">💾 SAVE FOR EVERYONE</button>
+    <button onclick="copyLink()" style="width:100%;padding:10px;background:var(--navy);color:var(--gold);border:none;font-weight:800;font-size:11px;cursor:pointer;border-radius:5px;font-family:inherit">🔗 COPY SHARE LINK (backup)</button>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="dash-hd">
+    <h2>⚙️ Admin Dashboard</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-gold btn-sm" onclick="closeDash();askPw('editor')">✏️ Edit</button>
+      <button class="dash-x" onclick="closeDash()">×</button>
+    </div>
+  </div>
+  <div class="dash-bd">
+
+    <!-- STATS -->
+    <div class="ds-stats" id="dsStats"></div>
+
+    <!-- DEVOTIONAL -->
+    <div class="ds-sec">
+      <div class="ds-hd">📖 Daily Devotional</div>
+      <div class="ds-body" style="font-size:.84rem;color:var(--mid)">
+        Post or manage devotionals from the <strong>Devotional section</strong> on the main page — tap <strong>📖 + Post Devotional</strong> button that appears when you're logged in as admin.
+        <div style="margin-top:10px"><button class="btn btn-gold btn-sm" onclick="closeDash();goTo('devotion')">Go to Devotional Section →</button></div>
+        <div id="dsDevoList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- GALLERY UPLOAD -->
+    <div class="ds-sec">
+      <div class="ds-hd">📸 Gallery – Upload Photos</div>
+      <div class="ds-body">
+        <label class="up-area" style="display:block">
+          <div class="up-area-icon">📸</div>
+          <strong style="font-size:.88rem;color:var(--navy)">Tap here to choose photos</strong>
+          <p>JPG, PNG, WEBP — appear live on the website instantly</p>
+          <input type="file" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this)"/>
+        </label>
+        <div class="up-prog" id="galProg"></div>
+        <div class="gal-thumbs" id="galThumbs"></div>
+      </div>
+    </div>
+
+    <!-- MUSIC UPLOAD -->
+    <div class="ds-sec">
+      <div class="ds-hd">🎵 Music – Upload Tracks</div>
+      <div class="ds-body">
+        <label class="up-area" style="display:block">
+          <div class="up-area-icon">🎵</div>
+          <strong style="font-size:.88rem;color:var(--navy)">Tap here to choose audio files</strong>
+          <p>MP3, WAV, M4A — streams live for all visitors</p>
+          <input type="file" accept="audio/*" multiple style="display:none" onchange="uploadMusic(this)"/>
+        </label>
+        <div class="up-prog" id="musicProg"></div>
+        <div class="trk-thumbs" id="trkThumbs"></div>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENT -->
+    <div class="ds-sec">
+      <div class="ds-hd">📢 Announcements</div>
+      <div class="ds-body">
+        <div class="ann-form">
+          <input class="ann-inp" id="annInp" placeholder="Type announcement text…"/>
+          <button class="btn btn-gold btn-sm" onclick="postAnn()">Post</button>
+          <button class="btn btn-red btn-sm" onclick="clearAnn()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD MEMBER MANUALLY -->
+    <div class="ds-sec">
+      <div class="ds-hd">➕ Add Member Manually</div>
+      <div class="ds-body">
+        <div id="addMemAlert"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px">
+          <input class="ann-inp" id="addMemName" placeholder="Full Name *"/>
+          <input class="ann-inp" id="addMemPhone" placeholder="Phone Number *"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px">
+          <input class="ann-inp" id="addMemAge" placeholder="Age (optional)" type="number" min="10" max="35"/>
+          <select class="ann-inp" id="addMemRole">
+            <option>Member</option><option>Leader</option><option>Secretary</option>
+            <option>Treasurer</option><option>Worship Leader</option>
+            <option>Outreach Coordinator</option><option>Drama Director</option><option>Chaplain</option>
+          </select>
+        </div>
+        <button class="btn btn-gold btn-sm" id="addMemBtn" onclick="addMemberManual()">➕ Add Member</button>
+      </div>
+    </div>
+
+    <!-- PENDING MEMBERS -->
+    <div class="ds-sec">
+      <div class="ds-hd">
+        ✋ Pending Approvals
+        <span id="pendCt" style="background:var(--flame);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem"></span>
+      </div>
+      <div class="ds-list" id="pendList"></div>
+    </div>
+
+    <!-- APPROVED MEMBERS -->
+    <div class="ds-sec">
+      <div class="ds-hd">✅ Approved Members & Roles</div>
+      <div class="ds-list" id="apprList"></div>
+    </div>
+
+    <!-- DOWNLOAD REQUESTS -->
+    <div class="ds-sec">
+      <div class="ds-hd">
+        📥 Download Requests
+        <span id="dlPendCt" style="background:var(--flame);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem"></span>
+      </div>
+      <div class="ds-list" id="dlReqList"></div>
+    </div>
+
+    <!-- MODERATE POSTS -->
+    <div class="ds-sec">
+      <div class="ds-hd">💬 Moderate Wall Posts</div>
+      <div class="ds-list" id="dsPosts"></div>
+    </div>
+
+    <!-- MODERATE PRAYERS -->
+    <div class="ds-sec">
+      <div class="ds-hd">🙏 Moderate Prayers</div>
+      <div class="ds-list" id="dsPrayers"></div>
+    </div>
+
+    <!-- MODERATE CHAT -->
+    <div class="ds-sec">
+      <div class="ds-hd">
+        💬 Moderate Group Chat
+        <span style="font-size:.72rem;font-weight:400;color:rgba(255,255,255,.5)">Delete inappropriate messages</span>
+      </div>
+      <div class="ds-list" id="dsChat"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NAV OVERLAY -->
+<div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">Itibo Youth</div>
+  <div class="nav-right">
+    <button onclick="toggleNotifPanel()" style="background:none;border:none;cursor:pointer;position:relative;padding:4px;display:flex;align-items:center;justify-content:center">
+      <span style="font-size:1.3rem">🔔</span>
+      <span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-2px;background:#E8470A;color:#fff;font-size:.6rem;font-weight:800;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-family:inherit"></span>
+    </button>
+    <button class="lang-toggle" id="langBtn" onclick="toggleLang()">🌐 SW</button>
+    <button class="ham" id="hamBtn" onclick="toggleNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- NAV DRAWER -->
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-inner">
+    <div class="nav-item" onclick="navGo('about')"><span class="nav-item-icon">ℹ️</span><span class="nav-item-label" data-en="About Us" data-sw="Kuhusu Sisi">About Us</span></div>
+    <div class="nav-item" onclick="navGo('events')"><span class="nav-item-icon">📅</span><span class="nav-item-label" data-en="Events" data-sw="Matukio">Events</span></div>
+    <div class="nav-item" onclick="navGo('programs')"><span class="nav-item-icon">📚</span><span class="nav-item-label" data-en="Programs" data-sw="Programu">Programs</span></div>
+    <div class="nav-item" onclick="navGo('gallery')"><span class="nav-item-icon">📸</span><span class="nav-item-label" data-en="Gallery" data-sw="Picha">Gallery</span></div>
+    <div class="nav-item" onclick="navGo('dir')"><span class="nav-item-icon">👥</span><span class="nav-item-label" data-en="Members" data-sw="Wanachama">Members</span></div>
+    <div class="nav-item" onclick="navGo('devotion')"><span class="nav-item-icon">📖</span><span class="nav-item-label" data-en="Devotional" data-sw="Ibada ya Siku">Devotional</span></div>
+    <div class="nav-item" onclick="navGo('prayer')"><span class="nav-item-icon">🙏</span><span class="nav-item-label" data-en="Prayer Chain" data-sw="Mnyororo wa Maombi">Prayer Chain</span></div>
+    <div class="nav-item" onclick="navGo('chat')"><span class="nav-item-icon">💬</span><span class="nav-item-label" data-en="Group Chat" data-sw="Mazungumzo ya Kikundi">Group Chat</span></div>
+    <div class="nav-item" onclick="navGo('wall')"><span class="nav-item-icon">📋</span><span class="nav-item-label" data-en="Community Wall" data-sw="Ukuta wa Jamii">Community Wall</span></div>
+    <div class="nav-item" onclick="navGo('music')"><span class="nav-item-icon">🎵</span><span class="nav-item-label" data-en="Music Player" data-sw="Mchezaji Muziki">Music Player</span></div>
+    <div class="nav-item" onclick="navGo('membership')"><span class="nav-item-icon">✋</span><span class="nav-item-label" data-en="Join Us" data-sw="Jiunge Nasi">Join Us</span></div>
+    <div class="nav-item" onclick="navGo('contact')"><span class="nav-item-icon">📞</span><span class="nav-item-label" data-en="Contact" data-sw="Wasiliana">Contact</span></div>
+    <div class="nav-item admin-item" onclick="closeNav();askPw('dashboard')"><span class="nav-item-icon">⚙️</span><span class="nav-item-label" data-en="Admin Dashboard" data-sw="Dashibodi ya Msimamizi">Admin Dashboard</span></div>
+  </div>
+</div>
+
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-lbl" id="hChurch">Itibo Central S.D.A Church</p>
+  <h1 id="hTitle">RISE.<br/>SHINE.<br/><span style="color:var(--gold)">SERVE.</span></h1>
+  <p class="hero-sub" id="hSub">A generation on fire for God — bold in faith, creative in purpose, unstoppable in mission.</p>
+  <div class="hero-btns">
+    <button class="btn btn-gold" onclick="goTo('membership')">✋ Join Now</button>
+    <button class="btn btn-outline" onclick="goTo('wall')">💬 Wall</button>
+  </div>
+  <div class="hero-wave"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><polygon points="0,60 1440,0 1440,60" fill="#FAF7F0"/></svg></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <p class="slbl" id="lblAbout">Who We Are</p>
+    <h2 class="sttl" id="abTtl">Built for <span style="color:var(--flame)">This Generation</span></h2>
+    <p class="ab-txt" id="abT1">The Youth Department of Itibo Central S.D.A Church is a vibrant community of young believers committed to growing in Christ and making a difference in our community.</p>
+    <p class="ab-txt" id="abT2" style="margin-top:.8rem">Whether you're a longtime member or just finding your way, there is a place for you here. Come as you are, grow as God intends.</p>
+  </div>
+  <div class="stats" id="statsGrid"></div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <p class="slbl g" id="lblEvents">What's Coming Up</p>
+  <h2 class="sttl w">Upcoming <span style="color:var(--gold)">Events</span></h2>
+  <div class="ev-grid" id="evGrid"></div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <p class="slbl" id="lblPrograms">What We Run</p>
+  <h2 class="sttl">Our <span style="color:var(--flame)">Programs</span></h2>
+  <div class="pg-grid" id="pgGrid"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <p class="slbl g" id="lblGallery">Moments We've Shared</p>
+  <h2 class="sttl w">Our <span style="color:var(--gold)">Gallery</span></h2>
+  <div class="gal-grid" id="galGrid">
+    <div class="gal-item wide"><div class="gal-ph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>Photos Coming Soon</div></div>
+  </div>
+</section>
+
+<!-- MEMBERS DIR -->
+<section id="dir">
+  <p class="slbl" id="lblMembers">Our People</p>
+  <h2 class="sttl">Members <span style="color:var(--flame)">Directory</span></h2>
+  <p style="color:var(--mid);margin-top:.5rem;margin-bottom:1.2rem;line-height:1.7;font-size:.9rem">All approved members and their roles in the department.</p>
+  <input class="dir-search" id="dirSrch" placeholder="🔍 Search by name…" oninput="filterDir()"/>
+  <div class="dir-grid" id="dirGrid"><div class="empty-l">Loading…</div></div>
+</section>
+
+<!-- DAILY DEVOTIONAL -->
+<section id="devotion">
+  <p class="slbl g" id="lblDevo">Feed Your Soul Daily</p>
+  <h2 class="sttl w">Daily <span style="color:var(--gold)">Devotional</span></h2>
+  <p style="color:var(--light);margin-top:.5rem;margin-bottom:1.8rem;max-width:500px;line-height:1.7;font-size:.9rem">A fresh word from God every day — scripture, reflection, and a closing prayer for the Itibo youth. 🙏</p>
+
+  <!-- AUTOMATIC VERSE + EGW-INSPIRED REFLECTION (changes daily, no admin needed) -->
+  <div class="devo-today devo-auto" id="autoDevoBlock">
+    <div class="devo-date">🌅 Today's Verse &amp; Reflection</div>
+    <div style="text-align:center;padding:20px 0;color:rgba(255,255,255,.3);font-style:italic;font-size:.85rem">Loading…</div>
+  </div>
+
+  <!-- ADMIN POST DEVOTIONAL FORM (shown when admin is logged in) -->
+  <div class="devo-form" id="devoForm">
+    <div style="color:var(--gold);font-weight:800;font-size:.84rem;letter-spacing:1px;margin-bottom:12px">📖 POST TODAY'S DEVOTIONAL</div>
+    <input class="di" id="devoTitle" placeholder="Devotional Title *"/>
+    <input class="di" id="devoVerse" placeholder="Bible Verse (quote the scripture) *"/>
+    <input class="di" id="devoRef" placeholder="Bible Reference e.g. John 3:16 *"/>
+    <textarea class="di" id="devoMsg" rows="5" placeholder="Reflection / Message for the youth…" style="resize:vertical"></textarea>
+    <textarea class="di" id="devoPrayer" rows="3" placeholder="Closing Prayer…" style="resize:vertical"></textarea>
+    <div id="devoAlert" style="margin-bottom:8px"></div>
+    <button class="btn btn-gold" onclick="postDevo()">📖 Post Devotional</button>
+  </div>
+
+  <!-- TODAY'S DEVOTIONAL -->
+  <div id="devoToday">
+    <div style="text-align:center;padding:40px 0;color:rgba(255,255,255,.3);font-style:italic;font-size:.9rem">Loading today's devotional…</div>
+  </div>
+
+  <!-- PAST DEVOTIONALS -->
+  <div id="devoArchiveWrap" style="display:none">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1rem;margin-top:2rem">Past Devotionals</div>
+    <div class="devo-archive" id="devoArchive"></div>
+  </div>
+</section>
+
+<!-- PRAYER -->
+<section id="prayer">
+  <p class="slbl g" id="lblPrayer">Intercede Together</p>
+  <h2 class="sttl w">Prayer <span style="color:var(--gold)">Chain</span></h2>
+  <p style="color:var(--light);margin-top:.5rem;margin-bottom:1.8rem;max-width:500px;line-height:1.7;font-size:.9rem">Share a prayer request. Let your brothers and sisters stand with you in faith. 🙏</p>
+  <div class="pr-form">
+    <div id="prAlert"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <input class="inp" id="prName" placeholder="Your Name *"/>
+      <input class="inp" id="prTopic" placeholder="Prayer Topic *"/>
+    </div>
+    <textarea class="inp" id="prTxt" rows="3" placeholder="Share your prayer request…" style="margin-bottom:10px;resize:vertical"></textarea>
+    <button class="btn btn-gold" onclick="submitPrayer()">🙏 Submit Prayer Request</button>
+  </div>
+  <div class="live">Live prayer wall</div>
+  <div class="pr-list" id="prList"><div class="empty-d">No prayer requests yet.</div></div>
+</section>
+
+<!-- COMMUNITY WALL -->
+<section id="wall">
+  <p class="slbl" id="lblWall">Share Your Voice</p>
+  <h2 class="sttl">Community <span style="color:var(--flame)">Wall</span></h2>
+  <p style="color:var(--mid);margin-top:.5rem;margin-bottom:1.8rem;max-width:500px;line-height:1.7;font-size:.9rem">Post a message, testimony, or question — visible live to all members. 🌍</p>
+  <div class="post-form">
+    <div id="postAlert"></div>
+    <div class="f2">
+      <input class="cinp" id="postName" placeholder="Your Name *"/>
+      <select class="cinp" id="postCat">
+        <option>Prayer Request</option><option>Testimony</option>
+        <option>Announcement</option><option>Question</option>
+        <option selected>General</option>
+      </select>
+    </div>
+    <textarea class="cinp" id="postTxt" rows="4" placeholder="Write your message…" style="margin-bottom:10px;resize:vertical"></textarea>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn btn-navy" onclick="submitPost()">📢 Post to Wall</button>
+      <button class="btn btn-wa" onclick="shareWall()">📲 Share to WhatsApp</button>
+    </div>
+  </div>
+  <div class="fil-bar" id="filBar"></div>
+  <div class="live">Live — updates instantly for everyone</div>
+  <div class="posts-list" id="postsList"><div class="empty-l">Loading…</div></div>
+</section>
+
+<!-- MUSIC -->
+<section id="music">
+  <p class="slbl g" id="lblMusic">Worship Through Sound</p>
+  <h2 class="sttl w">Music <span style="color:var(--gold)">Player</span></h2>
+  <p style="color:var(--light);margin-top:.5rem;margin-bottom:1.8rem;max-width:500px;line-height:1.7;font-size:.9rem">Listen to worship songs uploaded by the youth department. 🎵</p>
+  <div class="np-wrap">
+    <div class="np-top">
+      <div class="np-disc" id="npDisc">🎵</div>
+      <div>
+        <div class="np-ti" id="npTi">Select a track to play</div>
+        <div class="np-ar" id="npAr">Itibo Central SDA Youth</div>
+      </div>
+    </div>
+    <div class="np-ctrls">
+      <button class="c-btn" onclick="prevTrk()">⏮</button>
+      <button class="c-btn play" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="c-btn" onclick="nextTrk()">⏭</button>
+      <div class="prog-wrap">
+        <div class="prog-trk" id="progTrk" onclick="seekAudio(event)"><div class="prog-fill" id="progFill"></div></div>
+        <div class="prog-times"><span id="curTm">0:00</span><span id="durTm">0:00</span></div>
+      </div>
+    </div>
+    <div class="vol-row"><span>🔈</span><input type="range" class="vol-sl" id="volSl" min="0" max="1" step="0.05" value="0.8" oninput="setVol(this.value)"/><span>🔊</span></div>
+  </div>
+  <div class="live">Live playlist</div>
+  <div class="trk-list" id="trkList"><div class="empty-d">No tracks yet. Admin can upload music from the ⚙️ Admin Dashboard.</div></div>
+</section>
+
+<!-- MEMBERSHIP -->
+<section id="membership">
+  <p class="slbl g" id="lblMembership">Join the Family</p>
+  <h2 class="sttl w">Youth <span style="color:var(--gold)">Membership</span></h2>
+  <p style="color:var(--light);margin-top:.5rem;margin-bottom:2rem;max-width:500px;line-height:1.7;font-size:.9rem">Register to officially join. Admin reviews and approves your membership. 🌟</p>
+  <div class="mem-grid">
+    <div>
+      <div id="memAlert"></div>
+      <input class="inp" id="memName" placeholder="Full Name *"/>
+      <input class="inp" id="memAge" placeholder="Age *" type="number" min="10" max="35"/>
+      <input class="inp" id="memPhone" placeholder="Phone (optional)"/>
+      <select class="inp" id="memProg" style="margin-bottom:12px">
+        <option value="">Interested Program (optional)</option>
+        <option>Bible Study Circle</option><option>Praise &amp; Worship Team</option>
+        <option>Community Missions</option><option>Drama &amp; Creative Arts</option>
+        <option>Youth Camps &amp; Retreats</option><option>Mentorship Program</option>
+      </select>
+      <button class="btn btn-gold" id="memBtn" onclick="registerMember()">✋ Register Now</button>
+    </div>
+    <div>
+      <div class="live">Live member wall</div>
+      <div class="wall-ct"><span class="wall-num" id="memCt">0</span><span class="wall-lbl" id="memLbl">Approved Members</span></div>
+      <div class="mem-wall" id="memWall"><div class="empty-d">Loading…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GROUP CHAT -->
+<section id="chat" style="padding:0">
+  <div class="chat-wrap">
+    <!-- HEADER -->
+    <div class="chat-head">
+      <div class="chat-head-av">✝️</div>
+      <div class="chat-head-info">
+        <div class="chat-head-name">Itibo Youth — Group Chat</div>
+        <div class="chat-head-status">Live · Everyone can see messages</div>
+      </div>
+      <div class="chat-head-members" id="chatMemberCount"></div>
+    </div>
+
+    <!-- NAME BAR -->
+    <div class="chat-name-bar">
+      <input class="chat-name-inp" id="chatNameInp" placeholder="Set your name to chat…" maxlength="30" onkeydown="if(event.key==='Enter')saveChatName()"/>
+      <button class="btn btn-gold btn-sm" onclick="saveChatName()">Set Name</button>
+      <span class="chat-name-saved" id="chatNameSaved">✅ Chatting as <strong id="chatNameDisplay"></strong></span>
+    </div>
+
+    <!-- EMOJI QUICK BAR -->
+    <div class="chat-emoji-bar">
+      <button class="chat-emoji" onclick="insertEmoji('🙏')">🙏</button>
+      <button class="chat-emoji" onclick="insertEmoji('❤️')">❤️</button>
+      <button class="chat-emoji" onclick="insertEmoji('🔥')">🔥</button>
+      <button class="chat-emoji" onclick="insertEmoji('😊')">😊</button>
+      <button class="chat-emoji" onclick="insertEmoji('👏')">👏</button>
+      <button class="chat-emoji" onclick="insertEmoji('✝️')">✝️</button>
+      <button class="chat-emoji" onclick="insertEmoji('🎵')">🎵</button>
+      <button class="chat-emoji" onclick="insertEmoji('😂')">😂</button>
+      <button class="chat-emoji" onclick="insertEmoji('🕊️')">🕊️</button>
+      <button class="chat-emoji" onclick="insertEmoji('💪')">💪</button>
+      <button class="chat-emoji" onclick="insertEmoji('🌟')">🌟</button>
+      <button class="chat-emoji" onclick="insertEmoji('👑')">👑</button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="chat-empty">
+        <div class="chat-empty-icon">💬</div>
+        <div class="chat-empty-txt">No messages yet.<br/>Be the first to say hello!</div>
+      </div>
+    </div>
+
+    <!-- TYPING INDICATOR -->
+    <div class="chat-typing-bar" id="chatTyping"></div>
+
+    <!-- INPUT BAR -->
+    <div class="chat-input-bar">
+      <textarea class="chat-inp" id="chatInp" placeholder="Type a message…" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"
+        oninput="onChatType();autoResize(this)"></textarea>
+      <button class="chat-send" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="slbl g" id="lblContact">Get In Touch</p>
+  <h2 class="sttl w">Connect <span style="color:var(--gold)">With Us</span></h2>
+  <div class="ct-grid">
+    <div id="ctInfo"></div>
+    <div class="ct-form">
+      <input class="inp" id="cName" placeholder="Your Full Name *"/>
+      <input class="inp" id="cPhone" placeholder="Phone Number"/>
+      <input class="inp" id="cSubj" placeholder="Subject"/>
+      <textarea class="inp" id="cMsg" rows="4" placeholder="Your message…" style="resize:vertical;margin-bottom:4px"></textarea>
+      <button class="btn btn-wa" onclick="sendWA()">📲 Send via WhatsApp</button>
+      <p style="font-size:.72rem;color:rgba(255,255,255,.38);margin-top:3px">Goes to the youth leader's WhatsApp (+254 702 754 844)</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <strong id="ftName">Itibo Central S.D.A Church — Youth Department</strong>. All rights reserved.</p>
+  <p style="margin-top:5px" id="ftScr">"Let no one despise you for your youth." — 1 Timothy 4:12</p>
+</footer>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════
+const PASS="Itibo2026#", WA="254702754844";
+const CL_CLOUD="gs6l20oo", CL_PRESET="NELSSY";
+const ROLES=["Member","Leader","Secretary","Treasurer","Worship Leader","Outreach Coordinator","Drama Director","Chaplain"];
+const ACLR=["#E8470A","#F5C842","#0B6E4F","#6B21A8","#0369A1","#BE185D","#0B1D3A","#B45309"];
+const CCLR={"Prayer Request":"#6B21A8","Testimony":"#0B6E4F","Announcement":"#E8470A","Question":"#0369A1","General":"#3A4A65"};
+const RCLR={"Leader":"#0B1D3A","Secretary":"#0369A1","Treasurer":"#0B6E4F","Worship Leader":"#6B21A8","Outreach Coordinator":"#E8470A","Drama Director":"#BE185D","Chaplain":"#92400e","Member":"#3A4A65"};
+
+// ══════════════════════════════════════
+// PAGE DATA
+// ══════════════════════════════════════
+let PG={
+  churchName:"Itibo Central S.D.A Church",
+  heroTitle:"RISE. SHINE. SERVE.",
+  heroSub:"A generation on fire for God — bold in faith, creative in purpose, unstoppable in mission.",
+  aboutTitle:"Built for This Generation",
+  aboutText1:"The Youth Department of Itibo Central S.D.A Church is a vibrant community of young believers committed to growing in Christ and making a difference in our community.",
+  aboutText2:"Whether you're a longtime member or just finding your way, there is a place for you here. Come as you are, grow as God intends.",
+  scripture:'"Let no one despise you for your youth." — 1 Timothy 4:12',
+  stats:[{num:"120+",label:"Youth Members"},{num:"8",label:"Programs Running"},{num:"5+",label:"Years of Impact"},{num:"52",label:"Sabbaths a Year"}],
+  events:[
+    {date:"05",month:"July 2026",title:"Youth Day of Worship",desc:"A special Sabbath service led entirely by the youth — music, message, and ministry.",tag:"Worship"},
+    {date:"19",month:"July 2026",title:"Community Outreach Day",desc:"Food drives, door-to-door ministry, and community clean-up.",tag:"Outreach"},
+    {date:"02",month:"August 2026",title:"Youth Camp 2026",desc:"Three days of Bible study, worship, fellowship, and fun. Register early!",tag:"Camp"},
+    {date:"23",month:"August 2026",title:"Talent & Praise Night",desc:"Poetry, music, drama, and creative arts celebrating God's gifts.",tag:"Creative Arts"}
+  ],
+  programs:[
+    {icon:"📖",name:"Bible Study Circle",desc:"Weekly deep dives into Scripture every Friday evening."},
+    {icon:"🎵",name:"Praise & Worship Team",desc:"Music ministry leading the congregation every Sabbath."},
+    {icon:"🌍",name:"Community Missions",desc:"Monthly outreach — food, medical support, and spiritual care."},
+    {icon:"🎭",name:"Drama & Creative Arts",desc:"Theater, spoken word, and visual art for the gospel."},
+    {icon:"🏕️",name:"Youth Camps & Retreats",desc:"Annual getaways to refresh and recharge in God's creation."},
+    {icon:"🤝",name:"Mentorship Program",desc:"Pairing youth with experienced mentors for life development."}
+  ],
+  contact:{location:"Itibo Central S.D.A Church, Itibo, Kenya",sabbath:"Every Saturday — Sabbath School 9:00 AM · Divine Service 11:00 AM",youth:"Fridays at 6:00 PM · Youth Vespers every Sabbath at 5:30 PM",email:"youth@itibosdachurch.org"}
+};
+
+// ══════════════════════════════════════
+// AUTOMATIC DAILY VERSE + EGW-INSPIRED REFLECTION
+// (rotates by date — no admin action needed)
+// ══════════════════════════════════════
+const VERSES=[
+  {text:"Trust in the Lord with all thine heart; and lean not unto thine own understanding.",ref:"Proverbs 3:5"},
+  {text:"I can do all things through Christ which strengtheneth me.",ref:"Philippians 4:13"},
+  {text:"Be strong and of a good courage; be not afraid... for the Lord thy God is with thee.",ref:"Joshua 1:9"},
+  {text:"For I know the thoughts that I think toward you, saith the Lord, thoughts of peace, and not of evil.",ref:"Jeremiah 29:11"},
+  {text:"But they that wait upon the Lord shall renew their strength; they shall mount up with wings as eagles.",ref:"Isaiah 40:31"},
+  {text:"Let no man despise thy youth; but be thou an example of the believers.",ref:"1 Timothy 4:12"},
+  {text:"Wherewithal shall a young man cleanse his way? by taking heed thereto according to thy word.",ref:"Psalm 119:9"},
+  {text:"Delight thyself also in the Lord; and he shall give thee the desires of thine heart.",ref:"Psalm 37:4"},
+  {text:"The Lord is my shepherd; I shall not want.",ref:"Psalm 23:1"},
+  {text:"Fear thou not; for I am with thee: be not dismayed; for I am thy God.",ref:"Isaiah 41:10"},
+  {text:"Seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",ref:"Matthew 6:33"},
+  {text:"And we know that all things work together for good to them that love God.",ref:"Romans 8:28"},
+  {text:"Be careful for nothing; but in every thing by prayer and supplication... let your requests be made known unto God.",ref:"Philippians 4:6"},
+  {text:"Create in me a clean heart, O God; and renew a right spirit within me.",ref:"Psalm 51:10"},
+  {text:"This is the day which the Lord hath made; we will rejoice and be glad in it.",ref:"Psalm 118:24"},
+  {text:"Thy word is a lamp unto my feet, and a light unto my path.",ref:"Psalm 119:105"},
+  {text:"Be ye kind one to another, tenderhearted, forgiving one another.",ref:"Ephesians 4:32"},
+  {text:"Draw nigh to God, and he will draw nigh to you.",ref:"James 4:8"},
+  {text:"The joy of the Lord is your strength.",ref:"Nehemiah 8:10"},
+  {text:"Cast thy burden upon the Lord, and he shall sustain thee.",ref:"Psalm 55:22"},
+  {text:"Rejoice evermore. Pray without ceasing. In every thing give thanks.",ref:"1 Thessalonians 5:16-18"},
+  {text:"Come unto me, all ye that labour and are heavy laden, and I will give you rest.",ref:"Matthew 11:28"},
+  {text:"Above all else, guard your heart, for everything you do flows from it.",ref:"Proverbs 4:23"},
+  {text:"Finally, brethren, whatsoever things are true, honest, just, pure, lovely... think on these things.",ref:"Philippians 4:8"},
+  {text:"The Lord bless thee, and keep thee: the Lord make his face shine upon thee.",ref:"Numbers 6:24-25"},
+  {text:"Be not conformed to this world: but be ye transformed by the renewing of your mind.",ref:"Romans 12:2"},
+  {text:"Ye are the light of the world. A city that is set on an hill cannot be hid.",ref:"Matthew 5:14"},
+  {text:"God is our refuge and strength, a very present help in trouble.",ref:"Psalm 46:1"},
+  {text:"Blessed are the pure in heart: for they shall see God.",ref:"Matthew 5:8"},
+  {text:"Whatsoever ye do, do it heartily, as to the Lord, and not unto men.",ref:"Colossians 3:23"}
+];
+const EGW_REFL=[
+  {book:"Steps to Christ",chapter:"God's Love for Man",text:"Nature and the cross both speak of a Father who loves us beyond measure. Every sunrise the Itibo youth wake up to is a quiet reminder that God has never stopped reaching toward them."},
+  {book:"Steps to Christ",chapter:"The Sinner's Need of Christ",text:"None of us grow into goodness by trying harder alone — real change begins the moment we stop pretending we can fix ourselves and let Christ do the work."},
+  {book:"Steps to Christ",chapter:"Repentance",text:"True sorrow for sin is not about feeling bad; it's about turning around and walking toward God with an honest heart."},
+  {book:"Steps to Christ",chapter:"Confession",text:"There is freedom in bringing our failures into the light before God rather than carrying them in secret shame."},
+  {book:"Steps to Christ",chapter:"Consecration",text:"Giving God our whole life — not just the convenient parts — is what opens the door to real transformation."},
+  {book:"Steps to Christ",chapter:"Faith and Acceptance",text:"Faith isn't a feeling we wait to arrive; it's a decision to take God at His word and act on it today."},
+  {book:"Steps to Christ",chapter:"The Test of Discipleship",text:"A changed heart shows up in ordinary moments — patience in traffic, kindness to a sibling, honesty when no one's watching."},
+  {book:"Steps to Christ",chapter:"Growing up into Christ",text:"Spiritual growth, like physical growth, isn't rushed. It happens quietly, day by day, through prayer, Scripture, and obedience."},
+  {book:"Steps to Christ",chapter:"The Work and the Life",text:"Faith without action is incomplete — a life touched by Christ naturally reaches out to bless others."},
+  {book:"Steps to Christ",chapter:"A Knowledge of God",text:"The more time we spend with God's word, the more clearly we begin to see His character reflected in our own lives."},
+  {book:"Steps to Christ",chapter:"The Privilege of Prayer",text:"Prayer is not a formality — it is a standing invitation to speak honestly with the God who already knows our hearts."},
+  {book:"Steps to Christ",chapter:"What to Do with Doubt",text:"Doubt doesn't have to be the end of faith. Bring your questions honestly to God — He is not afraid of them."},
+  {book:"Steps to Christ",chapter:"Rejoicing in the Lord",text:"Joy in the Christian life isn't dependent on circumstances; it flows from knowing we belong to God."},
+  {book:"Christ's Object Lessons",chapter:"The Sower",text:"The condition of our hearts determines how deeply God's word can take root in us — today is a good day to clear away the weeds."},
+  {book:"Christ's Object Lessons",chapter:"The Lost Sheep",text:"No one wanders too far for God to come looking for them. He notices when even one of us drifts, and He comes after us."},
+  {book:"Christ's Object Lessons",chapter:"The Prodigal Son",text:"No matter how far we've run, the way home is always open, and the Father is already watching the road for us."},
+  {book:"Christ's Object Lessons",chapter:"The Talents",text:"God has entrusted each young person with gifts — not to bury out of fear, but to grow and multiply for His glory."},
+  {book:"Christ's Object Lessons",chapter:"The Mustard Seed",text:"Small acts of faith and small beginnings, when planted and nurtured, can grow into something far greater than we imagined."},
+  {book:"Christ's Object Lessons",chapter:"The Pharisee and the Publican",text:"God is drawn near not by our confidence in our own goodness, but by humility that says, 'Lord, I need You.'"},
+  {book:"Thoughts from the Mount of Blessing",chapter:"The Beatitudes",text:"Real blessedness looks different from what the world promises — it's found in humility, mercy, purity, and peace, not status or applause."},
+  {book:"Thoughts from the Mount of Blessing",chapter:"Ye Are the Light of the World",text:"We weren't meant to hide our faith to fit in — our lives are meant to quietly point others toward God."},
+  {book:"Thoughts from the Mount of Blessing",chapter:"Not Judging, But Doing",text:"It's easier to point out others' faults than to examine our own — true faith is shown more in action than in criticism."},
+  {book:"The Desire of Ages",chapter:"God With Us",text:"Christ didn't stay distant from our struggles — He stepped into human life fully, so that no one could say God doesn't understand."},
+  {book:"The Desire of Ages",chapter:"Gethsemane",text:"Even in His deepest anguish, Christ chose surrender over self-will — a model for every hard decision we face."},
+  {book:"The Desire of Ages",chapter:"Nicodemus",text:"A changed life doesn't start with better behavior; it starts with a new heart, given by God to anyone who sincerely asks."},
+  {book:"The Ministry of Healing",chapter:"The Touch of Faith",text:"Christ still notices the quiet, desperate reach of someone who simply believes He can help — don't be afraid to reach out to Him today."},
+  {book:"Education",chapter:"The Teacher",text:"True education shapes character, not just the mind — every lesson learned should draw us closer to knowing and reflecting God."},
+  {book:"Messages to Young People",chapter:"Formation of Character",text:"Character isn't built in dramatic moments but in the daily, unnoticed choices — patience, honesty, self-control — repeated until they become who we are."},
+  {book:"Messages to Young People",chapter:"A Call to Service",text:"You don't have to wait until you're older to matter in God's work — He calls young people to serve right where they are, right now."},
+  {book:"Christ's Object Lessons",chapter:"The Ten Virgins",text:"Being ready for Christ isn't about a single moment of decision but a daily walk of faith that keeps our lamps burning."}
+];
+function dayOfYear(d){d=d||new Date();const start=new Date(d.getFullYear(),0,0);return Math.floor((d-start)/864e5);}
+function renderAutoDevo(){
+  const el=document.getElementById('autoDevoBlock');if(!el)return;
+  const doy=dayOfYear();
+  const v=VERSES[doy%VERSES.length];
+  const e=EGW_REFL[(doy+11)%EGW_REFL.length];
+  const q=encodeURIComponent(e.book+' — '+e.chapter+' Ellen White');
+  const dateStr=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  el.innerHTML=`
+    <div class="devo-date">🌅 Today's Verse &amp; Reflection · ${esc(dateStr)}</div>
+    <div class="devo-verse">"${esc(v.text)}"</div>
+    <div class="devo-ref">— ${esc(v.ref)}</div>
+    <div class="devo-msg">${esc(e.text)}</div>
+    <div class="devo-egw-src">Reflection inspired by the writings of Ellen G. White, <em>${esc(e.book)}</em> — "${esc(e.chapter)}"</div>
+    <a class="devo-egw-lnk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">📖 Read this writing in full</a>
+  `;
+}
+
+// ══════════════════════════════════════
+// LIVE DATA
+// ══════════════════════════════════════
+let _mem=[],_posts=[],_pr=[],_gal=[],_tracks=[],_rsvps={},_ann=[],_dlReqs=[],_devos=[],_chat=[],_pf="All";
+let _isAdmin=false;
+let _curIdx=-1,_aud=new Audio(),_playing=false;
+let _dlTrackId='',_dlTrackName='',_myName=localStorage.getItem('ib_name')||'';
+_aud.volume=0.8;
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function goTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3500);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function aClr(n){let h=0;for(let c of n)h=c.charCodeAt(0)+((h<<5)-h);return ACLR[Math.abs(h)%ACLR.length];}
+function ini(n){return n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function ago(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago';}
+function fmt(s){const m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc;}
+
+// ══════════════════════════════════════
+// FIREBASE CALLBACKS
+// ══════════════════════════════════════
+window._onMembers=l=>{_mem=l;renderMemWall();renderDir();dStats();renderDashMem();};
+window._onPosts  =l=>{_posts=l;renderPosts();dStats();renderDashPosts();};
+window._onPrayers=l=>{_pr=l;renderPrayers();dStats();renderDashPr();};
+window._onGallery=l=>{_gal=l;renderGallery();renderGalThumbs();dStats();};
+window._onMusic  =l=>{_tracks=l;renderTracks();renderTrkThumbs();dStats();};
+window._onRsvps  =d=>{_rsvps=d;renderEvents();};
+window._onAnn    =l=>{_ann=l;showAnn();};
+window._onDlReqs =l=>{_dlReqs=l;renderDlReqs();renderTracks();};
+window._onDevos  =l=>{_devos=l;renderDevotional();renderDsDevo();};
+window._onChat   =l=>{_chat=l;renderChat();renderDashChat();};
+window._onSiteContent=d=>{
+  if(d){
+    PG=Object.assign({},PG,d);
+    renderPage();
+    if(document.getElementById('edPanel')&&document.getElementById('edPanel').style.right==='0px')bldBd();
+  }
+};
+
+// ══════════════════════════════════════
+// RENDER PAGE
+// ══════════════════════════════════════
+function renderPage(){
+  document.title='Youth – '+PG.churchName;
+  document.getElementById('hChurch').textContent=PG.churchName;
+  document.getElementById('hSub').textContent=PG.heroSub;
+  document.getElementById('abTtl').textContent=PG.aboutTitle;
+  document.getElementById('abT1').textContent=PG.aboutText1;
+  document.getElementById('abT2').textContent=PG.aboutText2;
+  document.getElementById('ftName').textContent=PG.churchName+' — Youth Department';
+  document.getElementById('ftScr').textContent=PG.scripture;
+  const lines=PG.heroTitle.split('.').filter(Boolean);
+  document.getElementById('hTitle').innerHTML=lines.map((l,i)=>`${l.trim()}${i<lines.length-1?'.':''}<br/>`).join('');
+  document.getElementById('statsGrid').innerHTML=PG.stats.map(s=>`<div class="stat"><div class="stat-n">${s.num}</div><div class="stat-l">${s.label}</div></div>`).join('');
+  renderEvents();
+  document.getElementById('pgGrid').innerHTML=PG.programs.map(p=>`<div class="pg-card"><div class="pg-ic">${p.icon}</div><div class="pg-nm">${p.name}</div><div class="pg-ds">${p.desc}</div></div>`).join('');
+  const ci=PG.contact;
+  document.getElementById('ctInfo').innerHTML=
+    `<p style="color:var(--light);line-height:1.8;margin-bottom:1.2rem;font-size:.9rem">Have questions? The door is always open.</p>`+
+    [{icon:'📍',label:'Location',val:ci.location},{icon:'🕐',label:'Sabbath',val:ci.sabbath},{icon:'📅',label:'Youth Meetings',val:ci.youth},{icon:'✉️',label:'Email',val:ci.email}]
+    .map(x=>`<div class="ct-det"><div class="ct-ico">${x.icon}</div><div><span class="ct-lbl">${x.label}</span><span class="ct-val">${x.val}</span></div></div>`).join('');
+}
+
+// EVENTS + RSVP
+function renderEvents(){
+  document.getElementById('evGrid').innerHTML=PG.events.map((ev,i)=>{
+    const rs=_rsvps['ev'+i]?Object.values(_rsvps['ev'+i]):[];
+    return `<div class="ev-card">
+      <div class="ev-dt">${ev.date}</div><div class="ev-mo">${ev.month}</div>
+      <div class="ev-ti">${ev.title}</div><div class="ev-ds">${ev.desc}</div>
+      <span class="ev-tg">${ev.tag}</span>
+      <div class="rsvp-wrap">
+        <div class="rsvp-ct">✅ ${rs.length} going${rs.length?':':''}</div>
+        ${rs.length?`<div class="rsvp-nm">${rs.map(r=>esc(r.name)).join(', ')}</div>`:''}
+        <input class="rsvp-inp" id="ri${i}" placeholder="Your name to RSVP…"/>
+        <button class="btn btn-gold btn-sm" onclick="rsvp(${i})">I'm Coming! 🙋</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function rsvp(i){
+  const inp=document.getElementById('ri'+i);
+  const name=inp.value.trim();
+  if(!name){toast('Enter your name to RSVP');return;}
+  await window._push(window._ref(window._db,'rsvps/ev'+i),{name,ts:Date.now()});
+  inp.value='';toast('🎉 RSVP confirmed!');
+}
+
+// GALLERY
+function renderGallery(){
+  const g=document.getElementById('galGrid');
+  if(!_gal.length){
+    g.innerHTML=`<div class="gal-item wide"><div class="gal-ph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>Photos Coming Soon</div></div>`;
+    return;
+  }
+  g.innerHTML=_gal.map((img,i)=>`<div class="gal-item${i===0?' wide':''}"><img src="${esc(img.url)}" alt="Gallery" loading="lazy"/></div>`).join('');
+}
+function renderGalThumbs(){
+  const el=document.getElementById('galThumbs');if(!el)return;
+  if(!_gal.length){el.innerHTML='<p style="font-size:.78rem;color:#9ca3af;margin-top:8px">No photos yet.</p>';return;}
+  el.innerHTML=_gal.map(img=>`<div class="gal-thumb"><img src="${esc(img.url)}" loading="lazy"/><button class="gal-del" onclick="delGal('${img.id}')">×</button></div>`).join('');
+}
+async function delGal(id){if(!confirm('Delete this photo?'))return;await window._remove(window._ref(window._db,'gallery/'+id));toast('Photo deleted.');}
+
+// MEMBERS
+function renderMemWall(){
+  const ap=_mem.filter(m=>m.approved);
+  document.getElementById('memCt').textContent=ap.length;
+  const w=document.getElementById('memWall');
+  if(!ap.length){w.innerHTML='<div class="empty-d">No approved members yet.</div>';return;}
+  w.innerHTML=ap.slice(0,20).map(m=>`<div class="mem-row">
+    <div class="avatar" style="background:${aClr(m.name)}">${ini(m.name)}</div>
+    <div style="flex:1"><div style="color:#fff;font-weight:700;font-size:.84rem">${esc(m.name)}</div><div style="color:var(--light);font-size:.7rem">Age ${esc(m.age)}${m.program?' · '+esc(m.program):''}</div></div>
+    <span style="background:${RCLR[m.role]||'#3A4A65'};color:#fff;font-size:.6rem;font-weight:700;padding:2px 6px">${m.role||'Member'}</span>
+  </div>`).join('');
+}
+function renderDir(){filterDir();}
+function filterDir(){
+  const q=(document.getElementById('dirSrch')?.value||'').toLowerCase();
+  const ap=_mem.filter(m=>m.approved&&(!q||m.name.toLowerCase().includes(q)));
+  const g=document.getElementById('dirGrid');
+  if(!ap.length){g.innerHTML=`<div class="empty-l">${q?'No members match.':'No approved members yet.'}</div>`;return;}
+  g.innerHTML=ap.map(m=>`<div class="dir-card">
+    <div class="dir-av" style="background:${aClr(m.name)}">${ini(m.name)}</div>
+    <div class="dir-nm">${esc(m.name)}</div>
+    <span class="dir-role" style="background:${RCLR[m.role]||'#3A4A65'}">${m.role||'Member'}</span>
+    <div class="dir-pg">${m.program?'📌 '+esc(m.program):'Itibo Youth'}</div>
+  </div>`).join('');
+}
+async function registerMember(){
+  const name=document.getElementById('memName').value.trim();
+  const age=document.getElementById('memAge').value.trim();
+  const phone=document.getElementById('memPhone').value.trim();
+  const prog=document.getElementById('memProg').value;
+  const al=document.getElementById('memAlert');
+  const btn=document.getElementById('memBtn');
+  if(!name){al.innerHTML='<div class="err">Please enter your full name.</div>';return;}
+  if(!age){al.innerHTML='<div class="err">Please enter your age.</div>';return;}
+  if(_mem.find(m=>m.name.toLowerCase()===name.toLowerCase())){al.innerHTML='<div class="err">This name is already registered!</div>';return;}
+  btn.textContent='Saving…';btn.disabled=true;
+  try{
+    await window._push(window._ref(window._db,'members'),{name,age,phone,program:prog,role:'Member',approved:false,joinedAt:Date.now()});
+    al.innerHTML=`<div class="ok">✅ Submitted! Admin will review and approve your membership shortly.</div>`;
+    ['memName','memAge','memPhone'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('memProg').value='';
+    setTimeout(()=>al.innerHTML='',6000);
+  }catch(e){al.innerHTML='<div class="err">Could not save. Check your connection.</div>';}
+  btn.textContent='✋ Register Now';btn.disabled=false;
+}
+
+// PRAYER
+function renderPrayers(){
+  const el=document.getElementById('prList');
+  if(!_pr.length){el.innerHTML='<div class="empty-d">No prayer requests yet.</div>';return;}
+  el.innerHTML=_pr.map(p=>`<div class="pr-card">
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">
+      <div class="avatar" style="background:${aClr(p.name)}">${ini(p.name)}</div>
+      <div style="flex:1">
+        <div style="color:#fff;font-weight:700;font-size:.86rem">${esc(p.name)}</div>
+        <div style="color:#a78bfa;font-size:.74rem;font-weight:700">🙏 ${esc(p.title)}</div>
+      </div>
+      <div style="color:rgba(255,255,255,.28);font-size:.68rem">${ago(p.ts)}</div>
+    </div>
+    <p style="color:var(--light);font-size:.84rem;line-height:1.7">${esc(p.text)}</p>
+    <button class="pray-btn" onclick="prayFor('${p.id}',${p.praying||0})">🙏 Praying · ${p.praying||0}</button>
+  </div>`).join('');
+}
+async function submitPrayer(){
+  const name=document.getElementById('prName').value.trim();
+  const title=document.getElementById('prTopic').value.trim();
+  const text=document.getElementById('prTxt').value.trim();
+  const al=document.getElementById('prAlert');
+  if(!name||!title){al.innerHTML='<div style="color:#fca5a5;background:rgba(127,29,29,.5);padding:9px 13px;margin-bottom:9px;border-left:3px solid #ef4444;font-size:.82rem">Please enter your name and prayer topic.</div>';return;}
+  try{
+    await window._push(window._ref(window._db,'prayers'),{name,title,text,ts:Date.now(),praying:0});
+    al.innerHTML='<div style="color:#6ee7b7;background:rgba(6,78,59,.6);padding:9px 13px;margin-bottom:9px;border-left:4px solid #10b981;font-size:.82rem">🙏 Prayer request shared!</div>';
+    ['prName','prTopic','prTxt'].forEach(id=>document.getElementById(id).value='');
+    setTimeout(()=>al.innerHTML='',5000);
+  }catch(e){al.innerHTML='<div style="color:#fca5a5;padding:9px;margin-bottom:9px;font-size:.82rem">Could not submit.</div>';}
+}
+async function prayFor(id,cur){try{await window._set(window._ref(window._db,'prayers/'+id+'/praying'),(cur||0)+1);}catch(e){}}
+
+// COMMUNITY WALL
+function buildFil(){document.getElementById('filBar').innerHTML=['All','Prayer Request','Testimony','Announcement','Question','General'].map(c=>`<button class="fil-btn${c===_pf?' on':''}" onclick="setFil('${c}')">${c}</button>`).join('');}
+function setFil(c){_pf=c;buildFil();renderPosts();}
+function renderPosts(){
+  const fd=_pf==='All'?_posts:_posts.filter(p=>p.category===_pf);
+  const el=document.getElementById('postsList');
+  if(!fd.length){el.innerHTML='<div class="empty-l">No posts yet — be the first!</div>';return;}
+  el.innerHTML=fd.map(p=>`<div class="post-card" style="border-left-color:${CCLR[p.category]||'#3A4A65'}">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div class="avatar" style="background:${aClr(p.name)}">${ini(p.name)}</div>
+      <div style="flex:1">
+        <div class="p-hdr">
+          <strong style="color:var(--navy);font-size:.86rem">${esc(p.name)}</strong>
+          <span class="p-bdg" style="background:${CCLR[p.category]||'#3A4A65'}">${p.category}</span>
+          <span class="p-tm">${ago(p.ts)}</span>
+        </div>
+        <p class="p-txt">${esc(p.text)}</p>
+        <div class="p-acts">
+          <button class="like-btn" onclick="likePost('${p.id}',${p.likes||0})">🙏 Amen · ${p.likes||0}</button>
+          <button class="wa-btn" onclick="sharePostWA('${esc(p.name)}','${esc(p.text)}','${p.category}')">📲 Share</button>
+        </div>
+      </div>
+    </div>
+  </div>`).join('');
+}
+async function submitPost(){
+  const name=document.getElementById('postName').value.trim();
+  const text=document.getElementById('postTxt').value.trim();
+  const cat=document.getElementById('postCat').value;
+  const al=document.getElementById('postAlert');
+  if(!name){al.innerHTML='<div style="color:#991b1b;background:#fef2f2;padding:9px 13px;margin-bottom:9px;border-left:3px solid #E8470A;font-size:.82rem">Please enter your name.</div>';return;}
+  if(!text){al.innerHTML='<div style="color:#991b1b;background:#fef2f2;padding:9px 13px;margin-bottom:9px;border-left:3px solid #E8470A;font-size:.82rem">Please write a message.</div>';return;}
+  try{
+    await window._push(window._ref(window._db,'posts'),{name,text,category:cat,ts:Date.now(),likes:0});
+    al.innerHTML='';document.getElementById('postTxt').value='';toast('✅ Posted to the Community Wall!');
+  }catch(e){al.innerHTML='<div style="color:#991b1b;background:#fef2f2;padding:9px 13px;margin-bottom:9px;font-size:.82rem">Could not post.</div>';}
+}
+async function likePost(id,cur){try{await window._set(window._ref(window._db,'posts/'+id+'/likes'),(cur||0)+1);}catch(e){}}
+function sharePostWA(name,text,cat){window.open('https://wa.me/?text='+encodeURIComponent(`💬 *[${cat}] — ${name}*\n\n${text}\n\n_Itibo Central SDA Youth Wall_`),'_blank');}
+function shareWall(){
+  const name=document.getElementById('postName').value.trim()||'Youth Member';
+  const text=document.getElementById('postTxt').value.trim();
+  if(!text){toast('Write a message first!');return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(`💬 *${name}*\n\n${text}\n\n_Itibo Central SDA Youth Department_`),'_blank');
+}
+
+// CONTACT
+function sendWA(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const subj=document.getElementById('cSubj').value.trim();
+  const msg=document.getElementById('cMsg').value.trim();
+  if(!name||!msg){toast('Please enter your name and message.');return;}
+  const txt=`👋 *Hello Itibo Youth Leader!*\n\n*From:* ${name}${phone?'\n*Phone:* '+phone:''}${subj?'\n*Subject:* '+subj:''}\n\n*Message:*\n${msg}\n\n_Sent via Itibo Central SDA Youth Website_`;
+  window.open(`https://wa.me/${WA}?text=`+encodeURIComponent(txt),'_blank');
+}
+
+// ANNOUNCEMENT
+function showAnn(){
+  const act=_ann.filter(a=>a.active);
+  const bar=document.getElementById('annBar');
+  const nav=document.getElementById('nav');
+  if(act.length){
+    document.getElementById('annTxt').textContent=act.map(a=>a.text).join('   •   ');
+    bar.classList.add('show');nav.style.top='38px';
+  }else{bar.classList.remove('show');nav.style.top='0';}
+}
+async function postAnn(){
+  const text=document.getElementById('annInp').value.trim();
+  if(!text){toast('Type an announcement first.');return;}
+  await window._push(window._ref(window._db,'ann'),{text,active:true,ts:Date.now()});
+  document.getElementById('annInp').value='';toast('📢 Announcement posted!');
+}
+async function clearAnn(){
+  const act=_ann.filter(a=>a.active);
+  if(!act.length){toast('No active announcements.');return;}
+  for(const a of act) await window._update(window._ref(window._db,'ann/'+a.id),{active:false});
+  toast('Announcements cleared.');
+}
+
+// CLOUDINARY UPLOAD
+async function cloudinaryUpload(file,type='image'){
+  const fd=new FormData();
+  fd.append('file',file);
+  fd.append('upload_preset',CL_PRESET);
+  const res=await fetch(`https://api.cloudinary.com/v1_1/${CL_CLOUD}/${type}/upload`,{method:'POST',body:fd});
+  const data=await res.json();
+  if(data.error)throw new Error(data.error.message);
+  return data.secure_url;
+}
+
+async function uploadPhotos(inp){
+  const files=[...inp.files];if(!files.length)return;
+  const prog=document.getElementById('galProg');
+  prog.textContent='Uploading photos…';
+  let done=0;
+  for(const f of files){
+    try{
+      prog.textContent=`Uploading photo ${done+1} of ${files.length}…`;
+      const url=await cloudinaryUpload(f,'image');
+      await window._push(window._ref(window._db,'gallery'),{url,caption:f.name.replace(/\.[^.]+$/,''),ts:Date.now()});
+      done++;
+    }catch(e){prog.textContent='❌ Error: '+e.message;}
+  }
+  prog.textContent=`✅ ${done} photo(s) uploaded successfully!`;
+  setTimeout(()=>prog.textContent='',4000);
+  inp.value='';
+}
+
+async function uploadMusic(inp){
+  const files=[...inp.files];if(!files.length)return;
+  const prog=document.getElementById('musicProg');
+  prog.textContent='Uploading music…';
+  let done=0;
+  for(const f of files){
+    try{
+      prog.textContent=`Uploading track ${done+1} of ${files.length}…`;
+      const url=await cloudinaryUpload(f,'video');
+      const name=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      await window._push(window._ref(window._db,'music'),{url,name,title:name,artist:'Itibo Youth',ts:Date.now()});
+      done++;
+    }catch(e){prog.textContent='❌ Error: '+e.message;}
+  }
+  prog.textContent=`✅ ${done} track(s) uploaded successfully!`;
+  setTimeout(()=>prog.textContent='',4000);
+  inp.value='';
+}
+
+function renderGalThumbs(){
+  const el=document.getElementById('galThumbs');if(!el)return;
+  if(!_gal.length){el.innerHTML='<p style="font-size:.76rem;color:#9ca3af;margin-top:8px">No photos yet.</p>';return;}
+  el.innerHTML=_gal.map(img=>`<div class="gal-thumb"><img src="${esc(img.url)}" loading="lazy"/><button class="gal-del" onclick="delGal('${img.id}')">×</button></div>`).join('');
+}
+function renderTrkThumbs(){
+  const el=document.getElementById('trkThumbs');if(!el)return;
+  if(!_tracks.length){el.innerHTML='<p style="font-size:.76rem;color:#9ca3af;margin-top:8px">No tracks yet.</p>';return;}
+  el.innerHTML=_tracks.map(t=>`<div class="trk-thumb">
+    <span style="font-size:1.2rem">🎵</span>
+    <div class="trk-thumb-info"><div class="trk-thumb-ti">${esc(t.title||t.name)}</div><div class="trk-thumb-ar">${esc(t.artist||'Itibo Youth')}</div></div>
+    <button class="btn btn-red btn-sm" onclick="delTrack('${t.id}')">🗑</button>
+  </div>`).join('');
+}
+
+// MUSIC PLAYER
+_aud.addEventListener('timeupdate',()=>{
+  if(!_aud.duration)return;
+  document.getElementById('progFill').style.width=((_aud.currentTime/_aud.duration)*100)+'%';
+  document.getElementById('curTm').textContent=fmt(_aud.currentTime);
+  document.getElementById('durTm').textContent=fmt(_aud.duration);
+});
+_aud.addEventListener('ended',()=>nextTrk());
+_aud.addEventListener('play',()=>{_playing=true;document.getElementById('playBtn').textContent='⏸';document.getElementById('npDisc').classList.add('spin');});
+_aud.addEventListener('pause',()=>{_playing=false;document.getElementById('playBtn').textContent='▶';document.getElementById('npDisc').classList.remove('spin');});
+
+function renderTracks(){
+  const el=document.getElementById('trkList');
+  if(!_tracks.length){el.innerHTML='<div class="empty-d">No tracks yet. Admin can upload music from the ⚙️ Admin Dashboard.</div>';return;}
+  el.innerHTML=_tracks.map((t,i)=>{
+    const myReq=_dlReqs.find(r=>r.trackId===t.id&&r.name===_myName);
+    const approved=myReq&&myReq.approved;
+    const pending=myReq&&!myReq.approved;
+    let dlBtn='';
+    if(approved) dlBtn=`<a href="${esc(t.url)}" download="${esc(t.title||t.name)}.mp3" class="dl-btn-trk appr">⬇ Download</a>`;
+    else if(pending) dlBtn=`<span class="dl-btn-trk pend">⏳ Pending</span>`;
+    else dlBtn=`<button class="dl-btn-trk" onclick="event.stopPropagation();openDlOv('${t.id}','${esc(t.title||t.name)}')">⬇ Download</button>`;
+    return `<div class="trk-row${i===_curIdx?' act':''}" onclick="playTrack(${i})">
+      <div class="trk-no${i===_curIdx?' pl':''}">${i===_curIdx&&_playing?'♫':i+1}</div>
+      <div class="trk-inf"><div class="trk-ti">${esc(t.title||t.name||'Unknown')}</div><div class="trk-ar">${esc(t.artist||'Itibo Youth')}</div></div>
+      ${dlBtn}
+      <button class="trk-del" onclick="event.stopPropagation();delTrack('${t.id}')">🗑</button>
+    </div>`;
+  }).join('');
+}
+function playTrack(idx){
+  if(idx<0||idx>=_tracks.length)return;
+  _curIdx=idx;const t=_tracks[idx];
+  _aud.src=t.url;_aud.play();
+  document.getElementById('npTi').textContent=t.title||t.name||'Unknown';
+  document.getElementById('npAr').textContent=t.artist||'Itibo Youth';
+  renderTracks();
+}
+function togglePlay(){
+  if(_curIdx<0&&_tracks.length>0){playTrack(0);return;}
+  if(_curIdx<0)return;
+  _playing?_aud.pause():_aud.play();
+}
+function nextTrk(){if(!_tracks.length)return;playTrack((_curIdx+1)%_tracks.length);}
+function prevTrk(){if(!_tracks.length)return;if(_aud.currentTime>3){_aud.currentTime=0;return;}playTrack(_curIdx<=0?_tracks.length-1:_curIdx-1);}
+function seekAudio(e){if(!_aud.duration)return;const r=e.currentTarget.getBoundingClientRect();_aud.currentTime=((e.clientX-r.left)/r.width)*_aud.duration;}
+function setVol(v){_aud.volume=parseFloat(v);}
+async function delTrack(id){
+  if(!confirm('Remove this track?'))return;
+  await window._remove(window._ref(window._db,'music/'+id));
+  if(_playing){_aud.pause();_playing=false;_curIdx=-1;}
+  toast('Track removed.');
+}
+
+// DOWNLOAD REQUESTS
+function openDlOv(trackId,trackName){
+  _dlTrackId=trackId;_dlTrackName=trackName;
+  document.getElementById('dlOv').classList.add('on');
+  document.getElementById('dlName').value=_myName||'';
+  document.getElementById('dlReason').value='';
+  document.getElementById('dlErr').textContent='';
+  setTimeout(()=>document.getElementById('dlName').focus(),100);
+}
+function closeDlOv(){document.getElementById('dlOv').classList.remove('on');}
+async function submitDlReq(){
+  const name=document.getElementById('dlName').value.trim();
+  const reason=document.getElementById('dlReason').value.trim();
+  const errEl=document.getElementById('dlErr');
+  if(!name){errEl.textContent='Please enter your name.';return;}
+  const dup=_dlReqs.find(r=>r.trackId===_dlTrackId&&r.name.toLowerCase()===name.toLowerCase());
+  if(dup){
+    if(dup.approved){
+      const t=_tracks.find(tr=>tr.id===_dlTrackId);
+      if(t){const a=document.createElement('a');a.href=t.url;a.download=(t.title||t.name)+'.mp3';a.click();}
+      closeDlOv();toast('✅ Download started!');
+    }else{errEl.textContent='You already have a pending request for this track.';}
+    return;
+  }
+  try{
+    await window._push(window._ref(window._db,'dlreqs'),{name,reason,trackId:_dlTrackId,trackName:_dlTrackName,approved:false,ts:Date.now()});
+    _myName=name;localStorage.setItem('ib_name',name);
+    closeDlOv();toast('📨 Request sent! Download unlocks once admin approves.');
+  }catch(e){errEl.textContent='Could not send. Check your connection.';}
+}
+function renderDlReqs(){
+  const el=document.getElementById('dlReqList');if(!el)return;
+  const pend=_dlReqs.filter(r=>!r.approved);
+  document.getElementById('dlPendCt').textContent=pend.length||'';
+  if(!_dlReqs.length){el.innerHTML='<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No download requests yet.</div>';return;}
+  const sorted=[...pend,..._dlReqs.filter(r=>r.approved)];
+  el.innerHTML=sorted.map(r=>`<div class="ds-row">
+    <div style="font-size:1rem;flex-shrink:0">${r.approved?'✅':'⏳'}</div>
+    <div class="ds-ri"><div class="ds-rn">${esc(r.name)} → ${esc(r.trackName)}</div><div class="ds-rs">${r.reason?'Reason: '+esc(r.reason)+' · ':''}<span style="color:${r.approved?'#059669':'#92400e'};font-weight:700">${r.approved?'Approved':'Pending'}</span> · ${ago(r.ts)}</div></div>
+    <div class="ds-acts">
+      ${!r.approved?`<button class="btn btn-green btn-sm" onclick="approveDl('${r.id}','${esc(r.name)}')">✅ Approve</button>`:'<span style="color:#059669;font-size:.76rem;font-weight:700">✓ Done</span>'}
+      <button class="btn btn-red btn-sm" onclick="delDlReq('${r.id}')">🗑</button>
+    </div>
+  </div>`).join('');
+}
+async function approveDl(id,name){await window._update(window._ref(window._db,'dlreqs/'+id),{approved:true});toast(`✅ Download approved for ${name}!`);}
+async function delDlReq(id){if(!confirm('Remove?'))return;await window._remove(window._ref(window._db,'dlreqs/'+id));toast('Request removed.');}
+
+// ADMIN DASHBOARD
+function dStats(){
+  const el=document.getElementById('dsStats');if(!el)return;
+  const pend=_mem.filter(m=>!m.approved).length;
+  el.innerHTML=[
+    {num:_mem.filter(m=>m.approved).length,lbl:'Members'},
+    {num:pend,lbl:'Pending'},
+    {num:_posts.length,lbl:'Posts'},
+    {num:_pr.length,lbl:'Prayers'},
+    {num:_gal.length,lbl:'Photos'},
+    {num:_tracks.length,lbl:'Tracks'}
+  ].map(s=>`<div class="ds-stat"><div class="ds-num">${s.num}</div><div class="ds-lbl">${s.lbl}</div></div>`).join('');
+  document.getElementById('pendCt').textContent=pend||'';
+}
+function renderDashMem(){
+  const pend=_mem.filter(m=>!m.approved),appr=_mem.filter(m=>m.approved);
+  const pEl=document.getElementById('pendList'),aEl=document.getElementById('apprList');
+  if(pEl) pEl.innerHTML=!pend.length?'<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No pending registrations.</div>':
+    pend.map(m=>`<div class="ds-row">
+      <div class="avatar" style="background:${aClr(m.name)};width:34px;height:34px;font-size:.72rem">${ini(m.name)}</div>
+      <div class="ds-ri"><div class="ds-rn">${esc(m.name)}</div><div class="ds-rs">Age ${esc(m.age)}${m.phone?' · '+esc(m.phone):''}${m.program?' · '+esc(m.program):''}</div></div>
+      <div class="ds-acts">
+        <button class="btn btn-green btn-sm" onclick="approveMem('${m.id}')">✅</button>
+        <button class="btn btn-red btn-sm" onclick="delMem('${m.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+  if(aEl) aEl.innerHTML=!appr.length?'<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No approved members yet.</div>':
+    appr.map(m=>`<div class="ds-row">
+      <div class="avatar" style="background:${aClr(m.name)};width:34px;height:34px;font-size:.72rem">${ini(m.name)}</div>
+      <div class="ds-ri"><div class="ds-rn">${esc(m.name)}</div><div class="ds-rs">${esc(m.role||'Member')}${m.phone?' · '+esc(m.phone):''}</div></div>
+      <div class="ds-acts">
+        <select class="role-sel" onchange="updRole('${m.id}',this.value)">
+          ${ROLES.map(r=>`<option${r===(m.role||'Member')?' selected':''}>${r}</option>`).join('')}
+        </select>
+        <button class="btn btn-red btn-sm" onclick="delMem('${m.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+async function approveMem(id){await window._update(window._ref(window._db,'members/'+id),{approved:true});toast('✅ Member approved!');}
+async function delMem(id){if(!confirm('Remove?'))return;await window._remove(window._ref(window._db,'members/'+id));toast('Removed.');}
+async function updRole(id,role){await window._update(window._ref(window._db,'members/'+id),{role});toast('Role updated to '+role);}
+
+// ADMIN: ADD MEMBER MANUALLY (auto-approved, admin-entered)
+async function addMemberManual(){
+  const name=document.getElementById('addMemName').value.trim();
+  const phone=document.getElementById('addMemPhone').value.trim();
+  const age=document.getElementById('addMemAge').value.trim();
+  const role=document.getElementById('addMemRole').value;
+  const al=document.getElementById('addMemAlert');
+  const btn=document.getElementById('addMemBtn');
+  if(!name){al.innerHTML='<div class="err">Please enter the member\'s full name.</div>';return;}
+  if(!phone){al.innerHTML='<div class="err">Please enter the member\'s phone number.</div>';return;}
+  if(_mem.find(m=>m.name.toLowerCase()===name.toLowerCase())){al.innerHTML='<div class="err">A member with this name already exists!</div>';return;}
+  btn.textContent='Adding…';btn.disabled=true;
+  try{
+    await window._push(window._ref(window._db,'members'),{name,age,phone,program:'',role,approved:true,addedByAdmin:true,joinedAt:Date.now()});
+    al.innerHTML=`<div class="ok">✅ ${esc(name)} added to the directory.</div>`;
+    ['addMemName','addMemPhone','addMemAge'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('addMemRole').value='Member';
+    setTimeout(()=>al.innerHTML='',5000);
+  }catch(e){al.innerHTML='<div class="err">Could not save. Check your connection.</div>';}
+  btn.textContent='➕ Add Member';btn.disabled=false;
+}
+
+function renderDashPosts(){
+  const el=document.getElementById('dsPosts');if(!el)return;
+  if(!_posts.length){el.innerHTML='<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No posts yet.</div>';return;}
+  el.innerHTML=_posts.slice(0,30).map(p=>`<div class="ds-row">
+    <div class="ds-ri"><div class="ds-rn">${esc(p.name)} <span style="font-size:.68rem;font-weight:400;color:#6b7280">[${p.category}]</span></div><div class="ds-rs">${esc((p.text||'').slice(0,80))}${(p.text||'').length>80?'…':''}</div></div>
+    <button class="btn btn-red btn-sm" onclick="delPost('${p.id}')">🗑</button>
+  </div>`).join('');
+}
+async function delPost(id){if(!confirm('Delete post?'))return;await window._remove(window._ref(window._db,'posts/'+id));toast('Post deleted.');}
+
+function renderDashPr(){
+  const el=document.getElementById('dsPrayers');if(!el)return;
+  if(!_pr.length){el.innerHTML='<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No prayer requests yet.</div>';return;}
+  el.innerHTML=_pr.slice(0,30).map(p=>`<div class="ds-row">
+    <div class="ds-ri"><div class="ds-rn">${esc(p.name)} — ${esc(p.title)}</div><div class="ds-rs">${esc((p.text||'').slice(0,60))}…</div></div>
+    <button class="btn btn-red btn-sm" onclick="delPr('${p.id}')">🗑</button>
+  </div>`).join('');
+}
+async function delPr(id){if(!confirm('Delete?'))return;await window._remove(window._ref(window._db,'prayers/'+id));toast('Deleted.');}
+
+function openDash(){
+  document.getElementById('dash').classList.add('on');
+  dStats();renderDashMem();renderDashPosts();renderDashPr();renderGalThumbs();renderTrkThumbs();renderDlReqs();renderDashChat();
+}
+function closeDash(){document.getElementById('dash').classList.remove('on');}
+
+// PASSWORD
+let _pwT='editor';
+function askPw(t){
+  _pwT=t;
+  document.getElementById('pwOv').classList.add('on');
+  document.getElementById('pwInp').value='';
+  document.getElementById('pwErr').textContent='';
+  setTimeout(()=>document.getElementById('pwInp').focus(),100);
+}
+function closePw(){document.getElementById('pwOv').classList.remove('on');}
+function chkPw(){
+  const v=document.getElementById('pwInp').value;
+  if(v===PASS){
+    closePw();
+    _isAdmin=true;
+    // Show devotional post form
+    document.getElementById('devoForm').classList.add('show');
+    if(_pwT==='editor') openEd();
+    else openDash();
+  }
+  else{document.getElementById('pwErr').textContent='❌ Incorrect password.';document.getElementById('pwInp').value='';document.getElementById('pwInp').focus();}
+}
+
+// EDITOR
+let _tab='hero';
+const TABS=['hero','about','events','programs','contact'];
+const TAB_ICONS={hero:'🏠',about:'📇',events:'📅',programs:'⭐',contact:'☎️'};
+function openEd(){document.getElementById('edPanel').style.right='0';bldTabs();bldBd();}
+function closeEd(){document.getElementById('edPanel').style.right='-320px';}
+function bldTabs(){
+  document.getElementById('edTabs').innerHTML=TABS.map(t=>`<button onclick="swTab('${t}')" style="flex:1 1 33%;min-width:95px;padding:10px 4px;border:none;border-right:1px solid rgba(0,0,0,.06);cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:${t===_tab?'var(--navy)':'#fff'};color:${t===_tab?'var(--gold)':'var(--navy)'};border-bottom:3px solid ${t===_tab?'var(--gold)':'transparent'};font-family:inherit">${TAB_ICONS[t]} ${t}</button>`).join('');
+}
+function swTab(t){_tab=t;bldTabs();bldBd();}
+function ef(l,k,v){return `<div style="margin-bottom:9px"><label style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6b7280;display:block;margin-bottom:3px">${l}</label><input value="${esc(v)}" oninput="upd('${k}',this.value)" style="width:100%;padding:6px 9px;border:1.5px solid #d1d5db;border-radius:4px;font-family:inherit;font-size:11px;color:var(--navy);outline:none"/></div>`;}
+function efa(l,k,v,r=3){return `<div style="margin-bottom:9px"><label style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6b7280;display:block;margin-bottom:3px">${l}</label><textarea rows="${r}" oninput="upd('${k}',this.value)" style="width:100%;padding:6px 9px;border:1.5px solid #d1d5db;border-radius:4px;font-family:inherit;font-size:11px;color:var(--navy);outline:none;resize:vertical">${esc(v)}</textarea></div>`;}
+function bldBd(){
+  const b=document.getElementById('edBd');
+  if(_tab==='hero') b.innerHTML=ef('Church Name','cN',PG.churchName)+ef('Hero Title','hT',PG.heroTitle)+efa('Hero Subtitle','hS',PG.heroSub)+ef('Scripture','scr',PG.scripture);
+  else if(_tab==='about') b.innerHTML=ef('Title','abT',PG.aboutTitle)+efa('Para 1','ab1',PG.aboutText1,4)+efa('Para 2','ab2',PG.aboutText2)+PG.stats.map((s,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${ef('Num','sn'+i,s.num)}${ef('Label','sl'+i,s.label)}</div>`).join('');
+  else if(_tab==='events') b.innerHTML=PG.events.map((ev,i)=>`<div style="margin-bottom:11px;padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px"><div style="font-size:8px;font-weight:800;color:var(--flame);margin-bottom:5px">EVENT ${i+1}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${ef('Date','ed'+i,ev.date)}${ef('Month','em'+i,ev.month)}</div>${ef('Title','et'+i,ev.title)}${efa('Desc','ede'+i,ev.desc)}${ef('Tag','etg'+i,ev.tag)}</div>`).join('');
+  else if(_tab==='programs') b.innerHTML=PG.programs.map((p,i)=>`<div style="margin-bottom:10px;padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px"><div style="font-size:8px;font-weight:800;color:var(--flame);margin-bottom:5px">PROGRAM ${i+1}</div><div style="display:grid;grid-template-columns:44px 1fr;gap:6px">${ef('Icon','pi'+i,p.icon)}${ef('Name','pn'+i,p.name)}</div>${efa('Desc','pd'+i,p.desc)}</div>`).join('');
+  else if(_tab==='contact') b.innerHTML=ef('Location','ctl',PG.contact.location)+efa('Sabbath','cts',PG.contact.sabbath)+efa('Youth Schedule','cty',PG.contact.youth)+ef('Email','cte',PG.contact.email);
+}
+function upd(k,v){
+  if(k==='cN') PG.churchName=v; else if(k==='hT') PG.heroTitle=v; else if(k==='hS') PG.heroSub=v;
+  else if(k==='abT') PG.aboutTitle=v; else if(k==='ab1') PG.aboutText1=v; else if(k==='ab2') PG.aboutText2=v;
+  else if(k==='scr') PG.scripture=v;
+  else if(k.startsWith('sn')) PG.stats[+k.slice(2)].num=v;
+  else if(k.startsWith('sl')) PG.stats[+k.slice(2)].label=v;
+  else if(k.startsWith('ed')&&!k.startsWith('ede')) PG.events[+k.slice(2)].date=v;
+  else if(k.startsWith('em')) PG.events[+k.slice(2)].month=v;
+  else if(k.startsWith('et')&&!k.startsWith('etg')) PG.events[+k.slice(2)].title=v;
+  else if(k.startsWith('ede')) PG.events[+k.slice(3)].desc=v;
+  else if(k.startsWith('etg')) PG.events[+k.slice(3)].tag=v;
+  else if(k.startsWith('pi')) PG.programs[+k.slice(2)].icon=v;
+  else if(k.startsWith('pn')) PG.programs[+k.slice(2)].name=v;
+  else if(k.startsWith('pd')) PG.programs[+k.slice(2)].desc=v;
+  else if(k==='ctl') PG.contact.location=v; else if(k==='cts') PG.contact.sabbath=v;
+  else if(k==='cty') PG.contact.youth=v; else if(k==='cte') PG.contact.email=v;
+  renderPage();
+}
+async function saveSiteContent(){
+  const btn=document.getElementById('edSaveBtn');
+  if(btn){btn.textContent='Saving…';btn.disabled=true;}
+  try{
+    await window._set(window._ref(window._db,'siteContent'),{
+      churchName:PG.churchName,heroTitle:PG.heroTitle,heroSub:PG.heroSub,scripture:PG.scripture,
+      aboutTitle:PG.aboutTitle,aboutText1:PG.aboutText1,aboutText2:PG.aboutText2,stats:PG.stats,
+      events:PG.events,programs:PG.programs,contact:PG.contact
+    });
+    toast('✅ Saved! Everyone will now see these changes.');
+  }catch(e){toast('⚠️ Could not save — check your connection.');}
+  if(btn){btn.textContent='💾 SAVE FOR EVERYONE';btn.disabled=false;}
+}
+function copyLink(){
+  try{
+    const enc=btoa(encodeURIComponent(JSON.stringify(PG)));
+    const url=window.location.href.split('#')[0]+'#data='+enc;
+    navigator.clipboard.writeText(url).then(()=>toast('✅ Share link copied!')).catch(()=>{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('✅ Share link copied!');});
+  }catch(e){toast('⚠️ Could not generate link.');}
+}
+
+// ══════════════════════════════════════
+// DAILY DEVOTIONAL
+// ══════════════════════════════════════
+function renderDevotional(){
+  const wrap=document.getElementById('devoToday');
+  const archWrap=document.getElementById('devoArchiveWrap');
+  if(!_devos.length){
+    wrap.innerHTML='<div style="text-align:center;padding:40px 0;color:rgba(255,255,255,.3);font-style:italic;font-size:.9rem">No devotional posted yet. Check back soon! 🙏</div>';
+    return;
+  }
+  // today = most recent
+  const d=_devos[0];
+  const dateStr=new Date(d.ts).toLocaleDateString('en-KE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const myReact=localStorage.getItem('devo_react_'+d.id);
+
+  wrap.innerHTML=`
+    <div class="devo-today">
+      <div class="devo-date">📅 ${dateStr}</div>
+      <div class="devo-title">${esc(d.title)}</div>
+      <div class="devo-verse">"${esc(d.verse)}"</div>
+      <div class="devo-ref">— ${esc(d.ref)}</div>
+      <div class="devo-msg">${esc(d.message).replace(/\n/g,'<br/>')}</div>
+      ${d.prayer?`<div class="devo-prayer-wrap"><div class="devo-prayer-lbl">🙏 Closing Prayer</div><div class="devo-prayer-txt">${esc(d.prayer)}</div></div>`:''}
+      <div class="devo-acts">
+        <button class="devo-react${myReact==='amen'?' on':''}" onclick="reactDevo('${d.id}','amen',${d.amens||0})">🙏 Amen · ${d.amens||0}</button>
+        <button class="devo-react${myReact==='fire'?' on':''}" onclick="reactDevo('${d.id}','fire',${d.fires||0})">🔥 · ${d.fires||0}</button>
+        <button class="devo-react${myReact==='love'?' on':''}" onclick="reactDevo('${d.id}','love',${d.loves||0})">❤️ · ${d.loves||0}</button>
+        <button class="devo-react" onclick="shareDevoWA('${esc(d.title)}','${esc(d.verse)}','${esc(d.ref)}')">📲 Share</button>
+        ${_isAdmin?`<button class="btn btn-red btn-sm" onclick="delDevo('${d.id}')">🗑 Delete</button>`:''}
+      </div>
+    </div>`;
+
+  // archive = rest
+  const past=_devos.slice(1);
+  if(past.length){
+    archWrap.style.display='block';
+    document.getElementById('devoArchive').innerHTML=past.map(p=>`
+      <div class="devo-arc" onclick="showArcDevo('${p.id}')">
+        <div class="devo-arc-dt">${new Date(p.ts).toLocaleDateString('en-KE',{weekday:'short',month:'short',day:'numeric'})}</div>
+        <div class="devo-arc-ti">${esc(p.title)}</div>
+        <div class="devo-arc-rf">${esc(p.ref)}</div>
+      </div>`).join('');
+  } else {
+    archWrap.style.display='none';
+  }
+}
+
+function showArcDevo(id){
+  const d=_devos.find(x=>x.id===id);if(!d)return;
+  const dateStr=new Date(d.ts).toLocaleDateString('en-KE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const myReact=localStorage.getItem('devo_react_'+d.id);
+  document.getElementById('devoToday').innerHTML=`
+    <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-bottom:10px;cursor:pointer" onclick="renderDevotional()">← Back to today</div>
+    <div class="devo-today">
+      <div class="devo-date">📅 ${dateStr}</div>
+      <div class="devo-title">${esc(d.title)}</div>
+      <div class="devo-verse">"${esc(d.verse)}"</div>
+      <div class="devo-ref">— ${esc(d.ref)}</div>
+      <div class="devo-msg">${esc(d.message).replace(/\n/g,'<br/>')}</div>
+      ${d.prayer?`<div class="devo-prayer-wrap"><div class="devo-prayer-lbl">🙏 Closing Prayer</div><div class="devo-prayer-txt">${esc(d.prayer)}</div></div>`:''}
+      <div class="devo-acts">
+        <button class="devo-react${myReact==='amen'?' on':''}" onclick="reactDevo('${d.id}','amen',${d.amens||0})">🙏 Amen · ${d.amens||0}</button>
+        <button class="devo-react${myReact==='fire'?' on':''}" onclick="reactDevo('${d.id}','fire',${d.fires||0})">🔥 · ${d.fires||0}</button>
+        <button class="devo-react${myReact==='love'?' on':''}" onclick="reactDevo('${d.id}','love',${d.loves||0})">❤️ · ${d.loves||0}</button>
+        <button class="devo-react" onclick="shareDevoWA('${esc(d.title)}','${esc(d.verse)}','${esc(d.ref)}')">📲 Share</button>
+        ${_isAdmin?`<button class="btn btn-red btn-sm" onclick="delDevo('${d.id}')">🗑 Delete</button>`:''}
+      </div>
+    </div>`;
+}
+
+async function reactDevo(id,type,cur){
+  const prev=localStorage.getItem('devo_react_'+id);
+  if(prev===type) return; // already reacted
+  try{
+    const field=type==='amen'?'amens':type==='fire'?'fires':'loves';
+    await window._set(window._ref(window._db,'devos/'+id+'/'+field),(cur||0)+1);
+    localStorage.setItem('devo_react_'+id,type);
+    toast('✅ Reaction saved!');
+  }catch(e){}
+}
+
+async function postDevo(){
+  const title=document.getElementById('devoTitle').value.trim();
+  const verse=document.getElementById('devoVerse').value.trim();
+  const ref=document.getElementById('devoRef').value.trim();
+  const message=document.getElementById('devoMsg').value.trim();
+  const prayer=document.getElementById('devoPrayer').value.trim();
+  const al=document.getElementById('devoAlert');
+  if(!title||!verse||!ref){al.innerHTML='<div style="color:#fca5a5;background:rgba(127,29,29,.5);padding:8px 12px;border-left:3px solid #ef4444;font-size:.8rem;margin-bottom:8px">Please fill in Title, Verse and Reference.</div>';return;}
+  try{
+    await window._push(window._ref(window._db,'devos'),{title,verse,ref,message,prayer,ts:Date.now(),amens:0,fires:0,loves:0});
+    al.innerHTML='<div style="color:#6ee7b7;background:rgba(6,78,59,.6);padding:8px 12px;border-left:3px solid #10b981;font-size:.8rem;margin-bottom:8px">✅ Devotional posted!</div>';
+    ['devoTitle','devoVerse','devoRef','devoMsg','devoPrayer'].forEach(id=>document.getElementById(id).value='');
+    setTimeout(()=>{al.innerHTML='';document.getElementById('devoForm').classList.remove('show');},3000);
+  }catch(e){al.innerHTML='<div style="color:#fca5a5;padding:8px;font-size:.8rem">Could not post. Try again.</div>';}
+}
+
+async function delDevo(id){
+  if(!confirm('Delete this devotional?'))return;
+  await window._remove(window._ref(window._db,'devos/'+id));
+  toast('Devotional deleted.');
+}
+
+function shareDevoWA(title,verse,ref){
+  const msg=`📖 *Daily Devotional — ${title}*\n\n_"${verse}"_\n— ${ref}\n\n_Itibo Central SDA Youth Department_\n${window.location.href}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+function renderDsDevo(){
+  const el=document.getElementById('dsDevoList');if(!el)return;
+  if(!_devos.length){el.innerHTML='<p style="font-size:.76rem;color:#9ca3af;margin-top:6px">No devotionals posted yet.</p>';return;}
+  el.innerHTML=`<p style="font-size:.76rem;color:var(--mid);margin-top:6px">${_devos.length} devotional(s) posted. Most recent: <strong>${esc(_devos[0].title)}</strong></p>`;
+}
+
+// ══════════════════════════════════════
+// NAV — HAMBURGER MENU
+// ══════════════════════════════════════
+function toggleNav(){
+  const drawer=document.getElementById('navDrawer');
+  const ham=document.getElementById('hamBtn');
+  const overlay=document.getElementById('navOverlay');
+  drawer.classList.toggle('open');
+  ham.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+function closeNav(){
+  document.getElementById('navDrawer').classList.remove('open');
+  document.getElementById('hamBtn').classList.remove('open');
+  document.getElementById('navOverlay').classList.remove('show');
+}
+function navGo(id){
+  closeNav();
+  setTimeout(()=>goTo(id),300);
+}
+
+// ══════════════════════════════════════
+// LANGUAGE TOGGLE — ENGLISH / SWAHILI
+// ══════════════════════════════════════
+let _lang = localStorage.getItem('itibo_lang')||'en';
+
+const TRANSLATIONS = {
+  en: {
+    // HERO
+    heroSub: "A generation on fire for God — bold in faith, creative in purpose, unstoppable in mission.",
+    heroBtnJoin: "✋ Join Now",
+    heroBtnWall: "💬 Wall",
+    // ABOUT
+    aboutLabel: "Who We Are",
+    aboutText1: "The Youth Department of Itibo Central S.D.A Church is a vibrant community of young believers committed to growing in Christ and making a difference in our community.",
+    aboutText2: "Whether you're a longtime member or just finding your way, there is a place for you here. Come as you are, grow as God intends.",
+    // EVENTS
+    eventsLabel: "What's Coming Up",
+    eventsTitle: "Upcoming Events",
+    rsvpBtn: "I'm Coming! 🙋",
+    rsvpPlaceholder: "Your name to RSVP…",
+    rsvpGoing: "going",
+    // PROGRAMS
+    programsLabel: "What We Run",
+    programsTitle: "Our Programs",
+    // GALLERY
+    galleryLabel: "Moments We've Shared",
+    galleryTitle: "Our Gallery",
+    // MEMBERS
+    membersLabel: "Our People",
+    membersTitle: "Members Directory",
+    membersSub: "All approved members and their roles in the department.",
+    searchPlaceholder: "🔍 Search by name…",
+    // DEVOTION
+    devoLabel: "Feed Your Soul Daily",
+    devoTitle: "Daily Devotional",
+    devoSub: "A fresh word from God every day — scripture, reflection, and a closing prayer for the Itibo youth.",
+    devoPostBtn: "📖 Post Devotional",
+    devoAmen: "🙏 Amen",
+    devoShare: "📲 Share",
+    devoPastLabel: "Past Devotionals",
+    devoEmpty: "No devotional posted yet. Check back soon! 🙏",
+    devoBack: "← Back to today",
+    // PRAYER
+    prayerLabel: "Intercede Together",
+    prayerTitle: "Prayer Chain",
+    prayerSub: "Share a prayer request. Let your brothers and sisters stand with you in faith.",
+    prayerNamePh: "Your Name *",
+    prayerTopicPh: "Prayer Topic *",
+    prayerTxtPh: "Share your prayer request…",
+    prayerBtn: "🙏 Submit Prayer Request",
+    prayerEmpty: "No prayer requests yet.",
+    prayingBtn: "🙏 Praying",
+    // WALL
+    wallLabel: "Share Your Voice",
+    wallTitle: "Community Wall",
+    wallSub: "Post a message, testimony, or question — visible live to all members.",
+    wallNamePh: "Your Name *",
+    wallMsgPh: "Write your message…",
+    wallPostBtn: "📢 Post to Wall",
+    wallShareBtn: "📲 Share to WhatsApp",
+    wallEmpty: "No posts yet — be the first!",
+    // MUSIC
+    musicLabel: "Worship Through Sound",
+    musicTitle: "Music Player",
+    musicSub: "Listen to worship songs uploaded by the youth department.",
+    musicEmpty: "No tracks yet. Admin can upload music from the ⚙️ Admin Dashboard.",
+    selectTrack: "Select a track to play",
+    dlBtn: "⬇ Download",
+    dlPending: "⏳ Pending",
+    // MEMBERSHIP
+    membershipLabel: "Join the Family",
+    membershipTitle: "Youth Membership",
+    membershipSub: "Register to officially join. Admin reviews and approves your membership.",
+    memNamePh: "Full Name *",
+    memAgePh: "Age *",
+    memPhonePh: "Phone (optional)",
+    memBtn: "✋ Register Now",
+    approvedMembers: "Approved Members",
+    // CONTACT
+    contactLabel: "Get In Touch",
+    contactTitle: "Connect With Us",
+    contactNamePh: "Your Full Name *",
+    contactPhonePh: "Phone Number",
+    contactSubjPh: "Subject",
+    contactMsgPh: "Your message…",
+    contactBtn: "📲 Send via WhatsApp",
+    contactNote: "Goes to the youth leader's WhatsApp (+254 702 754 844)",
+    // LANG BTN
+    langBtn: "🌐 SW",
+  },
+  sw: {
+    heroSub: "Kizazi kinachowaka kwa Mungu — jasiri katika imani, ubunifu katika kusudi, hauwezi kusimamishwa katika dhamira.",
+    heroBtnJoin: "✋ Jiunge Sasa",
+    heroBtnWall: "💬 Ukuta",
+    aboutLabel: "Sisi Ni Nani",
+    aboutText1: "Idara ya Vijana ya Kanisa la S.D.A la Itibo Central ni jumuiya ya waumini wachanga waliojitoa kukua katika Kristo na kuleta mabadiliko katika jamii yetu.",
+    aboutText2: "Iwe ni mwanachama wa muda mrefu au unaanza safari yako, kuna nafasi kwako hapa. Kuja kama ulivyo, kukua kama Mungu anavyokusudia.",
+    eventsLabel: "Yanayokuja",
+    eventsTitle: "Matukio Yanayokuja",
+    rsvpBtn: "Nitakuwepo! 🙋",
+    rsvpPlaceholder: "Jina lako la RSVP…",
+    rsvpGoing: "watahudhuria",
+    programsLabel: "Tunayofanya",
+    programsTitle: "Programu Zetu",
+    galleryLabel: "Nyakati Tulizoshiriki",
+    galleryTitle: "Picha Zetu",
+    membersLabel: "Watu Wetu",
+    membersTitle: "Orodha ya Wanachama",
+    membersSub: "Wanachama wote walioidhinishwa na majukumu yao katika idara.",
+    searchPlaceholder: "🔍 Tafuta kwa jina…",
+    devoLabel: "Lisa Nafsi Yako Kila Siku",
+    devoTitle: "Ibada ya Kila Siku",
+    devoSub: "Neno jipya kutoka kwa Mungu kila siku — maandiko, tafakari, na sala ya kufunga kwa vijana wa Itibo.",
+    devoPostBtn: "📖 Chapisha Ibada",
+    devoAmen: "🙏 Amina",
+    devoShare: "📲 Shiriki",
+    devoPastLabel: "Ibada Zilizopita",
+    devoEmpty: "Hakuna ibada iliyochapishwa bado. Rudi hivi karibuni! 🙏",
+    devoBack: "← Rudi leo",
+    prayerLabel: "Ombea Pamoja",
+    prayerTitle: "Mnyororo wa Maombi",
+    prayerSub: "Shiriki ombi. Acha ndugu zako wakusimame katika imani.",
+    prayerNamePh: "Jina Lako *",
+    prayerTopicPh: "Mada ya Maombi *",
+    prayerTxtPh: "Shiriki ombi lako…",
+    prayerBtn: "🙏 Tuma Ombi",
+    prayerEmpty: "Hakuna maombi bado.",
+    prayingBtn: "🙏 Ninakuombea",
+    wallLabel: "Shiriki Sauti Yako",
+    wallTitle: "Ukuta wa Jamii",
+    wallSub: "Chapisha ujumbe, ushuhuda, au swali — onekana kwa wanachama wote moja kwa moja.",
+    wallNamePh: "Jina Lako *",
+    wallMsgPh: "Andika ujumbe wako…",
+    wallPostBtn: "📢 Chapisha Ukutani",
+    wallShareBtn: "📲 Shiriki WhatsApp",
+    wallEmpty: "Hakuna machapisho bado — kuwa wa kwanza!",
+    musicLabel: "Ibada Kupitia Sauti",
+    musicTitle: "Mchezaji Muziki",
+    musicSub: "Sikiliza nyimbo za ibada zilizopakiwa na idara ya vijana.",
+    musicEmpty: "Hakuna nyimbo bado. Msimamizi anaweza kupakia muziki.",
+    selectTrack: "Chagua wimbo wa kucheza",
+    dlBtn: "⬇ Pakua",
+    dlPending: "⏳ Inasubiri",
+    membershipLabel: "Jiunge na Familia",
+    membershipTitle: "Uanachama wa Vijana",
+    membershipSub: "Jisajili kujiunga rasmi. Msimamizi anakagua na kuidhinisha uanachama wako.",
+    memNamePh: "Jina Kamili *",
+    memAgePh: "Umri *",
+    memPhonePh: "Simu (si lazima)",
+    memBtn: "✋ Jisajili Sasa",
+    approvedMembers: "Wanachama Walioidhinishwa",
+    contactLabel: "Wasiliana Nasi",
+    contactTitle: "Ungana Nasi",
+    contactNamePh: "Jina Lako Kamili *",
+    contactPhonePh: "Nambari ya Simu",
+    contactSubjPh: "Mada",
+    contactMsgPh: "Ujumbe wako…",
+    contactBtn: "📲 Tuma WhatsApp",
+    contactNote: "Inakwenda kwa kiongozi wa vijana (+254 702 754 844)",
+    langBtn: "🌐 EN",
+  }
+};
+
+function toggleLang(){
+  _lang = _lang==='en' ? 'sw' : 'en';
+  localStorage.setItem('itibo_lang', _lang);
+  applyLang();
+}
+
+function applyLang(){
+  const T = TRANSLATIONS[_lang];
+  const nav = document.getElementById('nav');
+
+  // Lang button
+  document.getElementById('langBtn').textContent = T.langBtn;
+
+  // Nav drawer labels
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    el.textContent = _lang==='en' ? el.getAttribute('data-en') : el.getAttribute('data-sw');
+  });
+
+  // Hero
+  setTxt('hSub', T.heroSub);
+
+  // About
+  setTxt('abT1', T.aboutText1);
+  setTxt('abT2', T.aboutText2);
+  setPlh('dirSrch', T.searchPlaceholder);
+
+  // Prayer
+  setPlh('prName', T.prayerNamePh);
+  setPlh('prTopic', T.prayerTopicPh);
+  setPlh('prTxt', T.prayerTxtPh);
+
+  // Wall
+  setPlh('postName', T.wallNamePh);
+  setPlh('postTxt', T.wallMsgPh);
+
+  // Membership
+  setPlh('memName', T.memNamePh);
+  setPlh('memAge', T.memAgePh);
+  setPlh('memPhone', T.memPhonePh);
+  setBtn('memBtn', T.memBtn);
+  setTxt('memLbl', T.approvedMembers);
+
+  // Contact
+  setPlh('cName', T.contactNamePh);
+  setPlh('cPhone', T.contactPhonePh);
+  setPlh('cSubj', T.contactSubjPh);
+  setPlh('cMsg', T.contactMsgPh);
+
+  // Section labels and titles
+  setTxt('lblAbout', T.aboutLabel);
+  setTxt('lblEvents', T.eventsLabel);
+  setTxt('lblPrograms', T.programsLabel);
+  setTxt('lblGallery', T.galleryLabel);
+  setTxt('lblMembers', T.membersLabel);
+  setTxt('lblDevo', T.devoLabel);
+  setTxt('lblPrayer', T.prayerLabel);
+  setTxt('lblWall', T.wallLabel);
+  setTxt('lblMusic', T.musicLabel);
+  setTxt('lblMembership', T.membershipLabel);
+  setTxt('lblContact', T.contactLabel);
+
+  // Re-render live data with new language
+  renderPrayers();
+  renderPosts();
+  renderTracks();
+}
+
+function setTxt(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+function setPlh(id,val){const el=document.getElementById(id);if(el)el.placeholder=val;}
+function setBtn(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+
+// ══════════════════════════════════════
+// GROUP CHAT
+// ══════════════════════════════════════
+let _chatName = localStorage.getItem('itibo_chat_name')||'';
+let _typingTimeout = null;
+let _lastDate = '';
+
+// Set chat name
+function saveChatName(){
+  const val = document.getElementById('chatNameInp').value.trim();
+  if(!val){toast('Please enter your name.');return;}
+  _chatName = val;
+  localStorage.setItem('itibo_chat_name', val);
+  showChatNameSaved();
+  document.getElementById('chatInp').focus();
+}
+
+function showChatNameSaved(){
+  if(!_chatName) return;
+  document.getElementById('chatNameInp').style.display='none';
+  document.querySelector('.btn-gold.btn-sm').style.display='none';
+  const saved = document.getElementById('chatNameSaved');
+  saved.style.display='flex';
+  document.getElementById('chatNameDisplay').textContent = _chatName;
+}
+
+// Auto-load saved name
+function initChatName(){
+  if(_chatName){
+    document.getElementById('chatNameInp').value = _chatName;
+    showChatNameSaved();
+  }
+}
+
+// Auto resize textarea
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,100)+'px';
+}
+
+// Emoji insert
+function insertEmoji(em){
+  const inp=document.getElementById('chatInp');
+  inp.value += em;
+  inp.focus();
+  autoResize(inp);
+}
+
+// Typing indicator
+async function onChatType(){
+  if(!_chatName) return;
+  try{
+    await window._set(window._ref(window._db,'typing/'+_chatName),{name:_chatName,ts:Date.now()});
+    clearTimeout(_typingTimeout);
+    _typingTimeout=setTimeout(async()=>{
+      await window._remove(window._ref(window._db,'typing/'+_chatName));
+    },2500);
+  }catch(e){}
+}
+
+// Send message
+async function sendMsg(){
+  const text=document.getElementById('chatInp').value.trim();
+  if(!text){toast('Type a message first.');return;}
+  if(!_chatName){toast('Please set your name first! 👆');return;}
+  try{
+    await window._push(window._ref(window._db,'chat'),{
+      name:_chatName, text, ts:Date.now(), reactions:{}
+    });
+    document.getElementById('chatInp').value='';
+    document.getElementById('chatInp').style.height='auto';
+    // remove typing indicator
+    await window._remove(window._ref(window._db,'typing/'+_chatName));
+  }catch(e){toast('Could not send. Check connection.');}
+}
+
+// Format chat time
+function chatTime(ts){
+  const d=new Date(ts);
+  return d.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+}
+function chatDate(ts){
+  const d=new Date(ts);
+  const today=new Date();
+  const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
+  if(d.toDateString()===today.toDateString()) return 'Today';
+  if(d.toDateString()===yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-KE',{weekday:'long',month:'short',day:'numeric'});
+}
+
+// Render messages
+function renderChat(){
+  const el=document.getElementById('chatMsgs');
+  if(!_chat.length){
+    el.innerHTML=`<div class="chat-empty"><div class="chat-empty-icon">💬</div><div class="chat-empty-txt">No messages yet.<br/>Be the first to say hello! 👋</div></div>`;
+    return;
+  }
+
+  // unique senders count
+  const senders=new Set(_chat.map(m=>m.name));
+  const ctEl=document.getElementById('chatMemberCount');
+  if(ctEl) ctEl.textContent=senders.size+' active';
+
+  let html='';
+  let lastDate='';
+  let lastSender='';
+
+  _chat.forEach((msg,i)=>{
+    const isMe = msg.name===_chatName;
+    const msgDate = chatDate(msg.ts);
+
+    // Date divider
+    if(msgDate!==lastDate){
+      html+=`<div class="chat-divider">${msgDate}</div>`;
+      lastDate=msgDate;
+      lastSender='';
+    }
+
+    // Show name only when sender changes
+    const showName = !isMe && msg.name!==lastSender;
+    lastSender=msg.name;
+
+    // Reactions
+    const reactions=msg.reactions||{};
+    const myReact=localStorage.getItem('chat_react_'+msg.id);
+    const reactionEmojis=['❤️','🙏','😂','🔥','👏'];
+    const reactBtns=reactionEmojis.map(em=>{
+      const count=Object.values(reactions).filter(r=>r===em).length;
+      return `<button class="msg-react${myReact===em?' on':''}" onclick="reactMsg('${msg.id}','${em}')">${em}${count>0?' '+count:''}</button>`;
+    }).join('');
+
+    html+=`
+      <div class="msg-group ${isMe?'mine':'other'}" id="msg_${msg.id}">
+        ${!isMe?`<div class="msg-av" style="background:${aClr(msg.name)}">${ini(msg.name)}</div>`:''}
+        <div class="msg-content">
+          ${showName?`<div class="msg-name">${esc(msg.name)}</div>`:''}
+          <div class="msg-bubble ${isMe?'mine':'other'}">${esc(msg.text).replace(/\n/g,'<br/>')}</div>
+          <div class="msg-time">${chatTime(msg.ts)}</div>
+          <div class="msg-acts">
+            ${reactBtns}
+            ${_isAdmin||isMe?`<button class="msg-del" onclick="delMsg('${msg.id}')" title="Delete">🗑</button>`:''}
+          </div>
+        </div>
+        ${isMe?`<div class="msg-av" style="background:${aClr(msg.name)}">${ini(msg.name)}</div>`:''}
+      </div>`;
+  });
+
+  el.innerHTML=html;
+
+  // Auto scroll to bottom
+  el.scrollTop=el.scrollHeight;
+}
+
+// React to message
+async function reactMsg(id,emoji){
+  if(!_chatName){toast('Set your name first!');return;}
+  const prev=localStorage.getItem('chat_react_'+id);
+  if(prev===emoji) return;
+  try{
+    await window._set(window._ref(window._db,'chat/'+id+'/reactions/'+_chatName),emoji);
+    localStorage.setItem('chat_react_'+id,emoji);
+  }catch(e){}
+}
+
+// Delete message (admin or own)
+async function delMsg(id){
+  if(!confirm('Delete this message?')) return;
+  try{
+    await window._remove(window._ref(window._db,'chat/'+id));
+  }catch(e){toast('Could not delete.');}
+}
+
+// Listen for typing indicators
+window._onTyping = function(data){
+  const others = Object.values(data||{}).filter(t=>t.name!==_chatName&&(Date.now()-t.ts)<3000);
+  const typingEl=document.getElementById('chatTyping');
+  if(!typingEl) return;
+  if(others.length===0){typingEl.textContent='';}
+  else if(others.length===1){typingEl.textContent=others[0].name+' is typing…';}
+  else{typingEl.textContent=others.map(t=>t.name).join(', ')+' are typing…';}
+};
+
+// Add typing listener in Firebase module — done via inline ref
+(function(){
+  const checkTyping=setInterval(()=>{
+    if(window._db&&window._ref&&window._onValue){
+      window._onValue(window._ref(window._db,'typing'),s=>{
+        window._onTyping(s.val()||{});
+      });
+      clearInterval(checkTyping);
+    }
+  },500);
+})();
+
+function renderDashChat(){
+  const el=document.getElementById('dsChat');if(!el)return;
+  if(!_chat.length){el.innerHTML='<div style="padding:12px 15px;color:#9ca3af;font-style:italic;font-size:.78rem">No chat messages yet.</div>';return;}
+  el.innerHTML=[..._chat].reverse().slice(0,40).map(m=>`<div class="ds-row">
+    <div class="avatar" style="background:${aClr(m.name)};width:32px;height:32px;font-size:.68rem;flex-shrink:0">${ini(m.name)}</div>
+    <div class="ds-ri">
+      <div class="ds-rn">${esc(m.name)} <span style="font-size:.68rem;font-weight:400;color:#9ca3af">${chatTime(m.ts)}</span></div>
+      <div class="ds-rs">${esc((m.text||'').slice(0,80))}${(m.text||'').length>80?'…':''}</div>
+    </div>
+    <button class="btn btn-red btn-sm" onclick="delMsg('${m.id}')">🗑</button>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS SYSTEM
+// ══════════════════════════════════════
+const CALLMEBOT_PHONE = "254702754844";
+const CALLMEBOT_KEY   = "YOUR_API_KEY"; // ← Paste your CallMeBot API key here
+
+// ── Browser Push Notifications ─────────────────
+async function requestNotifPermission(){
+  if(!('Notification' in window)){return false;}
+  if(Notification.permission==='granted') return true;
+  if(Notification.permission==='denied') return false;
+  const perm = await Notification.requestPermission();
+  return perm==='granted';
+}
+
+function showBrowserNotif(title, body, icon='https://cdn-icons-png.flaticon.com/512/1827/1827312.png'){
+  if(Notification.permission!=='granted') return;
+  try{
+    const n=new Notification(title,{
+      body, icon,
+      badge:'https://cdn-icons-png.flaticon.com/512/1827/1827312.png',
+      tag:'itibo-youth',
+      renotify:true
+    });
+    n.onclick=()=>{ window.focus(); n.close(); };
+    setTimeout(()=>n.close(), 8000);
+  }catch(e){}
+}
+
+// ── WhatsApp Alert to Admin (CallMeBot) ────────
+async function waAlert(message){
+  if(CALLMEBOT_KEY==='YOUR_API_KEY') return; // not set up yet
+  try{
+    const url=`https://api.callmebot.com/whatsapp.php?phone=${CALLMEBOT_PHONE}&text=${encodeURIComponent(message)}&apikey=${CALLMEBOT_KEY}`;
+    await fetch(url, {mode:'no-cors'});
+  }catch(e){} // silent fail
+}
+
+// ── Notification Bell UI ───────────────────────
+let _notifCount = 0;
+let _notifList  = JSON.parse(localStorage.getItem('itibo_notifs')||'[]');
+
+function addNotif(icon, title, body){
+  const notif = {id:Date.now(), icon, title, body, ts:Date.now(), read:false};
+  _notifList.unshift(notif);
+  if(_notifList.length>50) _notifList=_notifList.slice(0,50);
+  localStorage.setItem('itibo_notifs', JSON.stringify(_notifList));
+  _notifCount++;
+  updateNotifBadge();
+  renderNotifPanel();
+  showBrowserNotif('Itibo Youth — '+title, body);
+}
+
+function updateNotifBadge(){
+  const badge=document.getElementById('notifBadge');
+  const unread=_notifList.filter(n=>!n.read).length;
+  if(badge){
+    badge.textContent=unread>0?unread:'';
+    badge.style.display=unread>0?'flex':'none';
+  }
+}
+
+function toggleNotifPanel(){
+  const panel=document.getElementById('notifPanel');
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open')){
+    // mark all as read
+    _notifList=_notifList.map(n=>({...n,read:true}));
+    localStorage.setItem('itibo_notifs',JSON.stringify(_notifList));
+    updateNotifBadge();
+    renderNotifPanel();
+  }
+}
+
+function renderNotifPanel(){
+  const el=document.getElementById('notifList');if(!el)return;
+  if(!_notifList.length){
+    el.innerHTML='<div style="padding:20px;text-align:center;color:#9ca3af;font-size:.82rem;font-style:italic">No notifications yet</div>';
+    return;
+  }
+  el.innerHTML=_notifList.slice(0,30).map(n=>`
+    <div style="display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border-bottom:1px solid #f1f5f9;background:${n.read?'#fff':'#fffbeb'}">
+      <span style="font-size:1.3rem;flex-shrink:0">${n.icon}</span>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.84rem;color:#0B1D3A">${esc(n.title)}</div>
+        <div style="font-size:.78rem;color:#6b7280;margin-top:2px;line-height:1.5">${esc(n.body)}</div>
+        <div style="font-size:.68rem;color:#9ca3af;margin-top:4px">${ago(n.ts)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function clearNotifs(){
+  _notifList=[];
+  localStorage.setItem('itibo_notifs','[]');
+  updateNotifBadge();
+  renderNotifPanel();
+}
+
+// ── Hook notifications into all actions ────────
+// These wrap the existing functions to fire notifications after success
+
+const _origRegister = registerMember;
+window.registerMember = async function(){
+  const name=document.getElementById('memName').value.trim();
+  await _origRegister();
+  // Check if registration succeeded (name field cleared = success)
+  if(!document.getElementById('memName').value){
+    addNotif('✋','New Member Registration',`${name} has registered and is waiting for approval.`);
+    await waAlert(`✋ New Member Registration!\n\nName: ${name}\nAction needed: Approve in Admin Dashboard\n\nItibo Central SDA Youth Website`);
+  }
+};
+
+const _origPrayer = submitPrayer;
+window.submitPrayer = async function(){
+  const name=document.getElementById('prName').value.trim();
+  const topic=document.getElementById('prTopic').value.trim();
+  await _origPrayer();
+  if(!document.getElementById('prName').value){
+    addNotif('🙏','New Prayer Request',`${name}: "${topic}"`);
+    await waAlert(`🙏 New Prayer Request!\n\nFrom: ${name}\nTopic: ${topic}\n\nItibo Central SDA Youth Website`);
+  }
+};
+
+const _origPost = submitPost;
+window.submitPost = async function(){
+  const name=document.getElementById('postName').value.trim();
+  const text=document.getElementById('postTxt').value.trim();
+  const cat=document.getElementById('postCat').value;
+  await _origPost();
+  if(!document.getElementById('postTxt').value){
+    addNotif('💬','New Wall Post',`${name} [${cat}]: "${text.slice(0,60)}${text.length>60?'…':''}"`);
+    await waAlert(`💬 New Wall Post!\n\nFrom: ${name}\nCategory: ${cat}\nMessage: ${text.slice(0,100)}\n\nItibo Central SDA Youth Website`);
+  }
+};
+
+const _origChat = sendMsg;
+window.sendMsg = async function(){
+  const name=_chatName;
+  const text=document.getElementById('chatInp').value.trim();
+  await _origChat();
+  // Only notify admin of chat if admin is not the sender
+  if(name&&text&&name!==_chatName){
+    addNotif('💬','New Chat Message',`${name}: "${text.slice(0,60)}${text.length>60?'…':''}"`);
+  }
+};
+
+const _origDevo = postDevo;
+window.postDevo = async function(){
+  const title=document.getElementById('devoTitle').value.trim();
+  await _origDevo();
+  if(!document.getElementById('devoTitle').value){
+    addNotif('📖','New Devotional Posted',`Today's devotional: "${title}"`);
+    await waAlert(`📖 Devotional Posted!\n\nTitle: ${title}\n\nItibo Central SDA Youth Website`);
+  }
+};
+
+// Notify when new member approved
+const _origApprove = approveMem;
+window.approveMem = async function(id){
+  await _origApprove(id);
+  const m=_mem.find(x=>x.id===id);
+  if(m){
+    addNotif('✅','Member Approved',`${m.name} has been approved and added to the directory.`);
+    await waAlert(`✅ Member Approved!\n\n${m.name} is now an official member of Itibo Youth.\n\nItibo Central SDA Youth Website`);
+  }
+};
+
+// ── Ask for notification permission on first visit ──
+function initNotifications(){
+  updateNotifBadge();
+  renderNotifPanel();
+  // Ask for permission after 3 seconds
+  setTimeout(async()=>{
+    if(Notification.permission==='default'){
+      const banner=document.getElementById('notifAskBanner');
+      if(banner) banner.style.display='flex';
+    }
+  }, 3000);
+}
+
+async function enableNotifs(){
+  const granted=await requestNotifPermission();
+  const banner=document.getElementById('notifAskBanner');
+  if(banner) banner.style.display='none';
+  if(granted){
+    toast('🔔 Notifications enabled! You\'ll be alerted when something happens.');
+    showBrowserNotif('Itibo Youth 🔔','Notifications are now on! You\'ll be the first to know everything. God bless! 🙏');
+  } else {
+    toast('⚠️ Please allow notifications in your browser settings.');
+  }
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+try{const m=window.location.hash.match(/data=([^&]+)/);if(m)PG=JSON.parse(decodeURIComponent(atob(m[1])));}catch(e){}
+renderPage();
+buildFil();
+applyLang();
+initChatName();
+initNotifications();
+renderAutoDevo();
+</script>
+</body>
+</html>
